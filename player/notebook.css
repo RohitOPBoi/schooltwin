@@ -1,0 +1,281 @@
+@font-face{font-family:Title;src:url(type/baloo-2.woff2)}
+@font-face{font-family:Notebook;src:url(type/nunito.woff2)}
+@font-face{font-family:Scrawl;src:url(type/caveat.woff2)}
+#schoolTour{
+  --pen:#202f50;--cobalt:#2156c4;--paper:#fff9e9;
+  font:16px Notebook,sans-serif;color:var(--pen);background:var(--paper);
+  position:fixed;inset:0;z-index:9999;overflow:auto;display:grid;
+  grid-template-rows:auto minmax(480px,1fr);isolation:isolate;
+  background-image:radial-gradient(#fffcf4 20%,transparent 80%);
+}
+#schoolTour[hidden],#top #brandBtn[hidden]{display:none}
+.grain{pointer-events:none;position:absolute;inset:0;z-index:5;opacity:.24;mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='175' height='175'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.57' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.68'/%3E%3C/svg%3E")}
+#schoolTour button,#top #revisit{
+  font:inherit;text-transform:none;letter-spacing:0;color:inherit;display:inline-flex;align-items:center;
+  justify-content:center;gap:12px;padding:0;border:none;cursor:pointer;background:transparent;box-shadow:none;
+  transition:transform .28s cubic-bezier(.2,1.8,.4,1),color .25s;
+}
+#schoolTour button:enabled:hover,#top #revisit:hover{transform:translateY(-3px) rotate(-1deg)}
+#schoolTour button:enabled:active{transform:scale(.94,1.04)}
+#schoolTour :focus-visible{outline:3px solid #2462b8;outline-offset:4px}
+#schoolTour header{display:flex;align-items:center;justify-content:space-between;width:89%;max-width:1550px;margin:auto;position:relative;z-index:3}
+#schoolTour header{padding:clamp(18px,3.6vh,44px) 0 6px}
+#schoolTour #tourStart,#top #revisit{font:28px/1 Title;letter-spacing:-1.2px;gap:8px}
+#schoolTour #enterCampus{font:16px Notebook;border:1.8px solid;border-radius:36px;padding:11px 20px;box-shadow:0 2px var(--pen)}
+#schoolTour #enterCampus:hover{background:white}
+#schoolTour section{position:relative;width:86%;max-width:1500px;display:flex;align-items:center;margin:0 auto}
+#picture{position:absolute;inset:0 -6% 0 36%;display:grid;place-items:center;pointer-events:none}
+.paper-scene{position:absolute;width:100%;height:100%;max-height:76vh;overflow:visible}
+.page-text{position:relative;width:43%;padding:0 0 2% 1%;pointer-events:none}
+.page-text button{pointer-events:auto}
+#chapterName{font:clamp(25px,2.15vw,38px)/1 Scrawl;color:#bd432a;transform:rotate(-4deg);width:max-content;display:flex;align-items:center;gap:12px;margin:0 0 20px}
+#chapterName:before{content:'';background:#eb5e39;height:4px;width:36px;clip-path:polygon(0 20%,100% 0,94% 92%,3% 100%)}
+#schoolTour h1{font:clamp(56px,min(7.65vw,12.6vh),143px)/.89 Title;letter-spacing:-.055em;margin:0;color:var(--pen);text-transform:none}
+#schoolTour strong{display:inline-block;position:relative;white-space:nowrap;font:inherit;color:var(--cobalt);transform:rotate(-2deg);margin-top:.04em}
+#schoolTour[data-stop="3"] h1{font-size:clamp(37px,5vw,86px)}
+#schoolTour[data-stop="1"] h1{font-size:clamp(40px,5.35vw,93px)}
+#schoolTour strong:after{content:'';position:absolute;inset:94% 0 auto;height:.16em;background:#ffb923;clip-path:polygon(0 37%,39% 3%,78% 5%,100% 43%,96% 63%,79% 47%,98% 79%,34% 55%,6% 96%,18% 69%,1% 85%);animation:draw .68s both}
+#schoolTour p{font:clamp(16px,1.37vw,23px)/1.55 Notebook;letter-spacing:0;color:#48536b;max-width:23em;margin:1.95em 0 1.55em}
+#schoolTour #advance{font:18px Notebook;gap:22px;background:var(--cobalt);color:white;padding:16px 26px;border-radius:30px 25px 31px 24px;box-shadow:0 4px #153575}
+#schoolTour button:disabled{opacity:.35;cursor:default}
+.cut{filter:drop-shadow(1px 4px 2px #632c162e)}
+.scenery,.flight,.runner,.glide,.bounce{transform-box:fill-box;transform-origin:center}
+.scenery{animation:unfold .8s cubic-bezier(.18,.85,.28,1.1) both;transform-origin:50% 90%}
+.flight{animation:fly .96s ease-out both}
+.glide{animation:float 4s ease-in-out infinite}
+.bounce{animation:hop 1.35s infinite}
+.runner{animation:jelly 1.35s ease-in-out infinite;transform-origin:center bottom}
+[data-turn=back] .flight{animation-direction:normal;--from:70%}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}}
+@keyframes unfold{0%{opacity:0;transform:perspective(900px) rotateX(65deg) scale(.86)}60%{opacity:1;transform:perspective(900px) rotateX(-4deg) scale(1.016)}}
+@keyframes fly{from{transform:translate(var(--from,-78%),150%) rotate(-32deg);opacity:0}60%{transform:translate(-16%,-10%) rotate(12deg)}}
+@keyframes float{50%{transform:translate(9px,-7px) rotate(6deg)}}
+@keyframes hop{0%,100%{transform:translate(-52px,-65px) rotate(-40deg);animation-timing-function:ease-in}48%,52%{transform:translateY(0) scale(1.12,.88);animation-timing-function:ease-out}75%{transform:translate(48px,-49px) rotate(60deg)}}
+@keyframes jelly{50%{transform:rotate(3deg) translateY(-6px) scale(.99,1.025)}}
+@media(max-width:1000px){
+ #schoolTour section{width:91%}
+ #picture{right:-3%}
+}
+@media(max-width:800px),(max-aspect-ratio:4/5){
+ #schoolTour{grid-template-rows:auto minmax(555px,1fr);overflow-x:hidden}
+ #schoolTour header{padding-top:20px;width:92%}
+ #schoolTour #tourStart{font-size:21px;gap:3px}
+ #tourStart svg{width:32px}
+ #schoolTour #enterCampus{padding:8px 12px;font-size:13px;gap:6px}
+ #enterCampus svg{width:17px}
+ #schoolTour section{flex-direction:column;padding-top:22px}
+ #picture{position:relative;inset:auto;width:100%;flex:1;order:2;margin-top:24px;min-height:215px}
+ .paper-scene{max-width:65vh}
+ .page-text{width:100%;text-align:center;padding:0}
+ #chapterName{margin:0 auto 10px;font-size:22px}
+ #chapterName:before{display:none}
+ #schoolTour section h1{font-size:clamp(35px,12vw,66px)!important}
+ #schoolTour p{font-size:15px;margin:20px auto 14px;line-height:1.4;max-width:29em}
+ #schoolTour #advance{padding:10px 18px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#schoolTour *,#schoolTour *:after{animation:none!important;transition:none!important}}
+
+/* The same paper and ink carry from the book into the player. */
+@media(min-width:801px) and (min-aspect-ratio:4/5){
+ #picture{inset:0 -3% 0 42%}
+ #schoolTour p{max-width:21em}
+ #schoolTour h1{font-size:clamp(52px,min(7.2vw,12.6vh),124px)}
+}
+#app{font:14px Notebook,sans-serif;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+#app :is(button,select,input,textarea,summary,label,.ws-title,.panel){font-family:Notebook,sans-serif;letter-spacing:normal;text-transform:none}
+#app #top{background:#1e3253;min-height:68px;overflow:visible;padding:10px 2%;gap:18px;color:#fffbee;border:0;box-shadow:none;z-index:60}
+#top #revisit{color:#fffbee;font-size:24px}
+#revisit svg{width:39px;filter:brightness(1.55)}
+#top :is(.arcade-hud-counters,.synthetic-badge,.ws-icon),#app :is(.lab-header-quick-stats,.pixel-badge-accent,.pixel-badge-gold,.pixel-tab-bullet){display:none}
+#workspaceSwitcher{background:none;box-shadow:none;border:none;gap:12px;margin:0 auto;backdrop-filter:none;padding:0}
+#top .ws-btn{background:transparent;color:#cad5e9;font-size:15px;border:0;padding:7px 9px;box-shadow:none;position:relative}
+#top .ws-btn.active,#top .ws-btn:hover{color:white}
+.ws-btn.active:after{content:'';position:absolute;inset:auto 5px -1px;height:5px;background:#ffcc55;transform:rotate(-2deg);clip-path:polygon(0 29%,90% 0,100% 76%,3% 100%)}
+#app #clock{background:none;border:none;box-shadow:none;display:grid;grid-template-columns:auto auto;gap:1px 8px;padding:0;order:-1;text-align:right;margin-right:12px}
+#clkDate{grid-column:span 2;font-size:12px;color:#d3dcec}
+#clkTime,#clkBlock{color:#ffdb78;text-shadow:none;font-size:13px}
+#top #btnNewScenario,#deskTools summary,#top #btnExitComparison{border:0;border-radius:12px;box-shadow:none;padding:10px 15px;font-size:14px;background:#ffd257;color:#1a2b45;cursor:pointer}
+#deskTools{position:relative}
+#deskTools summary,#top #btnExitComparison{background:#ffffff17;color:white}
+#deskTools>div{position:absolute;top:calc(100% + 9px);right:0;padding:16px;width:min(300px,90vw);max-height:70vh;overflow:auto;background:#223456;border-radius:15px;box-shadow:0 16px 44px #17274844;display:grid;gap:10px}
+#deskTools :is(button,select){border:1px solid #ffffff2b;border-radius:9px;padding:8px;color:white;background:#32486a;box-shadow:none}
+#deskTools button:is(:hover,.on,.active){background:#4568a2}
+#deskTools #stepRail{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#deskTools #runSel{max-width:100%;width:100%}
+#app #mainContent{height:100%;min-height:0}
+#stage.stage-dominant{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;padding:0 18px 12px;gap:9px;background-image:radial-gradient(#79839830 1px,transparent 1px);background-size:16px 16px}
+#stage #mapToolbar,#stage #dock{position:static;max-width:100%;flex-wrap:nowrap;min-width:0;overflow:auto;border:1px solid var(--border-default);border-radius:16px;box-shadow:0 3px 6px #23375608;padding:10px 14px}
+#stage #mapToolbar{border:0;box-shadow:none;background:var(--bg-base);border-radius:0;gap:14px;grid-row:1;padding:12px 0 4px}
+#stage #mapToolbar:before{content:'Campus map';font:29px/1.25 Scrawl;transform:rotate(-3deg);margin:0 auto 0 4px;white-space:nowrap}
+#stage #map,#stage #mapDualContainer{grid-area:2/1;position:relative;inset:auto;min-height:0;height:100%;width:100%}
+#stage #dock{grid-row:3;gap:5px}
+#stage .seg,#stage #transport button,#stage select,#stage #btnToggleInspector,#stage .timeline-nav-bar,#stage .timeline-nav-bar button,#side button{
+ background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border-default);box-shadow:none;border-radius:10px;white-space:nowrap;font-size:12px}
+#stage .seg{padding:3px;flex-shrink:0}
+#stage .seg button,#stage #tabs button{font-size:13px;border-radius:7px;border:0;box-shadow:none;padding:6px 10px;color:var(--text-secondary);background:none}
+#stage #btnToggleInspector{padding:9px 16px}
+#stage .seg button.on,#stage #bPlay,#stage #tabs .on,#stage #btnToggleInspector:hover{background:#275bc2;color:white}
+#stage #transport button:hover,#stage .timeline-nav-bar button:hover{background:var(--accent-soft);color:var(--accent)}
+#stage #transport{gap:7px;padding:1px}
+#stage #transport button,#stage #transport select{padding:7px 11px}
+#stage #bFlag{margin-left:auto;flex-shrink:0}
+#stage .chk{white-space:nowrap;font-size:12px}
+#stage .timeline-nav-bar{background:var(--bg-surface-elevated);padding:3px 6px;overflow:auto;flex-wrap:nowrap;gap:20px;flex-shrink:0;border:0}
+#stage .timeline-nav-bar button{border:none;font-size:11px;padding:4px 9px}
+#stage .timeline-nav-bar *{white-space:nowrap}
+#stage :is(#dayStripScroll,#minStrip,#dayStrip){border:none;border-radius:6px;box-shadow:none}
+#stage #crtOverlay{opacity:.065;pointer-events:none}
+#stage #side{top:62px;bottom:14px;border:1px solid var(--border-default);border-radius:18px;box-shadow:0 14px 52px #20325326;transition:transform .3s ease,opacity .22s}
+#stage #side.pinned{border-top:5px solid #ffcc58}
+#side .inspector-header{border:0;padding:12px 16px}
+#side .inspector-heading{font:25px Scrawl;text-transform:none;letter-spacing:0}
+#side .inspector-title-group svg{display:none}
+#side #tabs{border:0;padding:5px 8px;background:var(--bg-surface)}
+#app :is(.lab-workspace-frame,.intelligence-workspace-frame){padding:20px 4%;max-width:1510px;margin:auto;height:100%;overflow:auto}
+#app :is(.lab-header-banner,.intel-header-banner){background:none;border:none;padding:8px 0 20px;box-shadow:none;flex-wrap:wrap}
+#app :is(.lab-main-title,.intel-main-title){font:36px/1.15 Title;letter-spacing:-.02em;color:var(--text-primary);text-transform:none;margin:0}
+#app :is(.lab-subtitle,.intel-subtitle){color:var(--text-secondary);font:15px Notebook;margin:4px 0}
+#app :is(.lab-workbench-body,.intel-content-body)>.panel.on,#app .pixel-card,#app .pixel-modal-box,#app .intel-tab-btn{border:1px solid var(--border-default)!important;box-shadow:none!important;border-radius:14px!important}
+#app .intel-tab-btn{padding:10px 16px;background:var(--bg-card);color:var(--text-primary)}
+#app .intel-tab-btn.active{background:#275bc2;color:white}
+@media(max-width:990px){
+ #app #top{gap:8px;flex-wrap:wrap;padding:8px 12px}
+ #app #workspaceSwitcher{order:4;flex-basis:100%;justify-content:center}
+ #top .header-right{margin-left:auto}
+ #app #mapToolbar:before{display:none}
+ #stage.stage-dominant{padding:0 6px 6px;gap:4px}
+ #stage #mapToolbar{padding:6px 0;gap:6px}
+ #stage #dock{padding:5px 7px}
+}
+@media(max-width:640px){
+ #app #top #revisit{font-size:19px;gap:3px}
+ #app #top #revisit svg{width:30px}
+ #top #btnNewScenario{display:none}
+ #app #clock{margin:0;min-width:auto}
+ #top .ws-btn{font-size:14px}
+ #stage #transport select{max-width:115px}
+ #stage #btnToggleInspector{order:-1}
+ #stage .seg button{font-size:12px;padding:6px}
+ #stage #dock{max-height:38vh}
+ #stage .timeline-nav-group,#stage .timeline-zoom-group{flex-wrap:nowrap}
+ #app :is(.intel-content-body,.lab-workbench-body)>.panel.on{padding:10px}
+ #app .intel-subnav{flex-wrap:wrap}
+ #app .intel-tab-btn{padding:7px}
+}
+
+/* A wax crayon traces the underline as each page unfolds. */
+#schoolTour .wax{position:absolute;left:98%;top:97%;height:.22em;width:1.24em;transform-origin:0 50%;transform:rotate(-49deg);background:linear-gradient(90deg,#f09612 0 19%,#753b1d 19% 23%,#ffc13b 23% 81%,#753b1d 81% 85%,#e68a12 85%);border-radius:3px;animation:scribble .88s both;opacity:0;z-index:2;box-shadow:inset 0 -.06em #76360025}
+.wax:before{content:'';position:absolute;inset:0 100% 0 auto;width:.28em;background:#ffa017;clip-path:polygon(0 45%,100% 0,100% 100%,0 65%)}
+@keyframes scribble{0%{left:2%;opacity:0}10%{opacity:1}70%{left:96%;opacity:1;transform:rotate(-38deg)}100%{opacity:0;transform:translate(18px,-15px) rotate(-58deg)}}
+#stage #transport #bPlay,#stage #transport #bPlay:hover{color:white;background:#2356be;border-color:#2356be}
+#stage #banner{position:absolute;top:44%;left:50%;transform:translateX(-50%);padding:12px 20px;background:#203352;color:white;border-radius:16px}
+#stage #register{display:none}
+@media(min-width:850px) and (min-height:720px){
+ #stage:has(#p-now.on):has(#map:not([style*="display: none"])){grid-template-rows:auto auto minmax(0,1fr) auto}
+ #stage:has(#p-now.on):has(#map:not([style*="display: none"])) #register{display:grid;grid-row:2;grid-template-columns:repeat(6,1fr);gap:12px;padding:5px 0 8px}
+ #stage:has(#p-now.on):has(#map:not([style*="display: none"])) #map{grid-row:3}
+ #stage:has(#p-now.on):has(#map:not([style*="display: none"])) #dock{grid-row:4}
+ #register .card{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 15px;box-shadow:0 3px 3px #6952290d;background:#ffedaf;border-radius:3px 4px 16px 2px;color:#203352;border:0}
+ #register .card:nth-child(2){background:#d1eadc}
+ #register .card:nth-child(3){background:#ffddbf}
+ #register .card:nth-child(4){background:#e1dcfb}
+ #register .card:nth-child(5){background:#d5e7fd}
+ #register .card:nth-child(6){background:#fbdedb}
+ #register .card:before{content:'';position:absolute;right:12px;top:-4px;width:35px;height:12px;background:#ffffff88;transform:rotate(10deg);box-shadow:0 1px 1px #624b3112}
+ #register .card b{font:26px/1.15 Title;color:#203352}
+ #register .card small,#register .card span{font:12px Notebook;color:#384765;letter-spacing:normal;text-transform:none}
+}
+#app #p-run>h4:first-child,#app #p-run>h4:first-child+.mut{display:none}
+#app #p-run .preset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+#p-run .preset-grid .preset-btn{margin:0;padding:14px;border-radius:12px;box-shadow:none;border:1px solid var(--border-default)}
+#p-run .preset-grid .preset-btn:is(.active,:hover){border-color:var(--accent);background:var(--accent-soft)}
+#p-run .preset-title{font-size:14px}
+#p-run .preset-desc{font-size:12px}
+#p-run .builder-subnav{flex-wrap:wrap;gap:6px;border:none;background:none;padding:0;box-shadow:none}
+#p-run .builder-subnav button{padding:10px;font-size:13px;border-radius:9px;box-shadow:none}
+#p-run .builder-subnav button.on{background:#275bc2;color:white}
+#p-run .step-title{font:19px Title;text-transform:none}
+#app #stage #mapToolbar{scrollbar-width:thin}
+#stage #map{filter:drop-shadow(0 3px 2px #2637510a)}
+#stage #side:not(.open){visibility:hidden}
+#app .workspace-view{padding:0}
+@media(max-width:640px){#app #stage #mapToolbar{scrollbar-width:none}#app #stage #map{margin:0}}
+
+
+#schoolTour .flightButtons{display:flex;align-items:center;gap:14px}
+#schoolTour #flyBack{border:1.5px solid;border-radius:50%;width:46px;height:46px}
+#schoolTour #flyBack svg{transform:rotate(180deg)}
+#schoolTour #flyBack[hidden]{display:none}
+#pilotHint{font:22px/1.2 Scrawl;color:#46597d;margin-top:22px;transform:rotate(-2deg);width:max-content}
+#airspace{position:absolute;inset:0;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;overflow:hidden}
+#airspace:active{cursor:grabbing}
+#airspace canvas{display:block;width:100%;height:100%}
+#wind{display:none;position:absolute;width:26%;left:-1%;top:17%;pointer-events:none}
+.has-flight #wind{display:block}
+#picture{align-self:center;width:63%;height:auto;aspect-ratio:1.18;max-height:95%;inset:auto -4% auto auto}
+#picture .paper-scene{inset:0}
+#schoolTour section{padding-bottom:4vh}
+@media(max-width:800px),(max-aspect-ratio:4/5){
+ #picture{width:100%;inset:auto;margin-top:4px;max-height:min(56vh,95vw);aspect-ratio:auto}
+ #schoolTour section{padding-bottom:8px}
+ #pilotHint{margin:13px auto 0;font-size:18px}
+ #schoolTour .flightButtons{justify-content:center}
+ #schoolTour #flyBack{width:38px;height:38px}
+}
+
+
+/* Full-bleed flight. The interface sits over the same uninterrupted canvas. */
+#schoolTour{display:block;overflow:hidden;background:linear-gradient(#81cef5 0%,#d4f0fc 41%,#fff3cf 63%)}
+#schoolTour header{position:absolute;top:0;left:4%;width:92%;max-width:none;pointer-events:none}
+#schoolTour header button{pointer-events:auto}
+#schoolTour section{position:absolute;inset:0;width:100%;max-width:none;min-height:0;display:flex;justify-content:center;align-items:flex-start;flex-direction:column;padding:6vh 0 0 5vw}
+#schoolTour #picture{position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;margin:0;aspect-ratio:auto}
+#airspace{border-radius:0}
+#schoolTour .tour-actions{display:flex;align-items:center;gap:12px}
+#schoolTour #enterCampus,#schoolTour #sceneOnly{background:#fffbec;border:1.5px solid #223450;box-shadow:0 2px #223450}
+#schoolTour #sceneOnly{height:46px;width:46px;border-radius:50%}
+#schoolTour #tourStart{filter:drop-shadow(0 1px 0 #fff9e9);padding:8px 13px;background:#fff9eaed;border-radius:14px;transform:rotate(-2deg)}
+#schoolTour #picture:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 42% 63% at 7% 52%,#fff9eafa 12%,#fff9eadb 59%,transparent 83%);transition:opacity .32s}
+#schoolTour .page-text{padding:0;width:34vw;transition:opacity .22s,visibility .22s}
+#schoolTour #pageTitle{font-size:min(6.3vw,11.5vh);text-shadow:0 1px 3px #fff9ea}
+#schoolTour[data-stop="1"] #pageTitle{font-size:min(5vw,10vh)}
+#schoolTour[data-stop="3"] #pageTitle{font-size:min(4.7vw,10vh)}
+#schoolTour #pageIntro{font-size:clamp(16px,1.32vw,21px);color:#182e4b;max-width:min(19em,28vw);line-height:1.42;margin:1.6em 0 1.5em}
+#schoolTour #pilotHint{color:#233858;font-size:22px;text-shadow:0 1px 2px white}
+#schoolTour #flyBack{background:#fff9ed}
+#wind{width:14%;left:32%;top:22%}
+#schoolTour:is(.scene-only,.in-flight) .page-text,#schoolTour.scene-only :is(#tourStart,#enterCampus){opacity:0;visibility:hidden}
+#schoolTour:is(.scene-only,.in-flight) #picture:after{opacity:0}
+#schoolTour #airspace.illustrated{display:grid;place-items:center}
+#airspace.illustrated .paper-scene{width:70%;right:0;left:auto;margin:auto}
+@media(max-width:800px),(max-aspect-ratio:4/5){
+ #schoolTour section{padding:0;justify-content:flex-start;align-items:center}
+ #schoolTour .page-text{margin-top:clamp(70px,10vh,102px);width:93%;text-align:center}
+ #schoolTour #picture:after{background:linear-gradient(#fff9eae6 0%,#fff9eadd 22%,#fffaedaa 33%,transparent 54%)}
+ #schoolTour #chapterName{font-size:20px;margin-bottom:6px}
+ #schoolTour section .page-text #pageTitle{font-size:clamp(25px,min(7.8vw,5vh),48px)!important}
+ #pageTitle br{display:none}
+ #schoolTour strong{margin-left:.21em}
+ #schoolTour #pageIntro{font-size:clamp(13px,1.8vh,17px);line-height:1.3;margin:14px auto;max-width:26em}
+ #schoolTour #pilotHint{font-size:17px;margin-top:10px}
+ #schoolTour #sceneOnly{width:36px;height:36px}
+ #sceneOnly svg{width:17px}
+ #schoolTour .tour-actions{gap:6px}
+ #schoolTour #tourStart{padding:7px;font-size:18px}
+ #tourStart svg{width:24px}
+ #schoolTour #enterCampus{font-size:12px;padding:8px 11px}
+ #schoolTour #wind{display:none}
+ #airspace.illustrated .paper-scene{width:100%;top:31%;height:68%}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #schoolTour section{padding:55px 0 0 5vw;align-items:flex-start;justify-content:center}
+ #schoolTour .page-text{width:39vw;text-align:left;margin:0}
+ #schoolTour #chapterName,#schoolTour #pilotHint{display:none}
+ #schoolTour #picture:after{background:linear-gradient(90deg,#fff9ea 0%,#fff9eace 35%,transparent 55%)}
+ #schoolTour #pageIntro{margin:12px 0}
+ #schoolTour .flightButtons{justify-content:flex-start}
+ #pageTitle br{display:block}
+ #schoolTour strong{margin-left:0}
+}
+
