@@ -1,66 +1,64 @@
-<div align="center">
-
-<img src="./assets/hero_campus.jpg" alt="SchoolTwin Campus Aerial View" width="100%" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);" />
-
 # SchoolTwin
-### High-Fidelity Synthetic Digital Twin of a Delhi Secondary School
 
-*A deterministic, multi-agent operational simulation and what-if scenario exploration platform for campus administration, student wellbeing, transport logistics, and facility planning.*
+What happens to the school day when a bus breaks down? SchoolTwin lets you replay a term at Saraswati Heights, a fictional secondary school in Delhi, and test how a different decision might play out.
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Local Engine](https://img.shields.io/badge/Execution-100%25%20Local-10b981.svg?style=for-the-badge)](http://localhost:8765)
-[![Deterministic](https://img.shields.io/badge/PRNG-Deterministic%20Bit--for--Bit-8b5cf6.svg?style=for-the-badge)](https://github.com)
-[![Privacy](https://img.shields.io/badge/Privacy-Aggregate%20Counters%20Only-f59e0b.svg?style=for-the-badge)](https://github.com)
-[![Benchmark](https://img.shields.io/badge/Benchmark-90--Day%20in%2010.98s-06b6d4.svg?style=for-the-badge)](https://github.com)
+[Run locally](#quickstart) &nbsp; / &nbsp; [Fly through the school](#campus-tour) &nbsp; / &nbsp; [Explore the dashboard](#dashboard) &nbsp; / &nbsp; [Compare runs](#honest-scenario-comparison) &nbsp; / &nbsp; [Tests](#testing)
 
-<p align="center">
-  <a href="#-quickstart"><strong>Quickstart</strong></a> •
-  <a href="#-core-capabilities"><strong>Core Capabilities</strong></a> •
-  <a href="#-scenario-builder--branching"><strong>Scenario Builder</strong></a> •
-  <a href="#-honest-scenario-comparison"><strong>Comparison Engine</strong></a> •
-  <a href="#-performance-benchmark"><strong>Benchmark</strong></a> •
-  <a href="#-testing"><strong>Tests</strong></a>
-</p>
+[![SchoolTwin playground with the blue paper plane above the school entrance](assets/playground.png)](#campus-tour)
 
-</div>
+> All people, events and results are synthetic. The simulation covers January through May 2026. Camera counters record aggregate occupancy only. Use the results to explore scenarios, not to predict outcomes at a real school.
 
----
+## Campus tour
 
-> [!IMPORTANT]
-> **SYNTHETIC DIGITAL TWIN NOTICE**  
-> SchoolTwin models a fictional secondary school in Delhi across 151 days (January – May 2026). All student profiles, teacher rosters, operational logs, and camera counts are **100% computationally generated**. Outcomes represent exploratory scenarios and policy what-ifs, not real-world predictions. **Facial recognition, individual biometric tracking, and person-level surveillance are architecturally banned**; sensing is restricted strictly to aggregate zone occupancy counters.
+Open a stop below to see the flight. To steer the plane yourself, [start the local server](#quickstart) and [open the 3D tour](http://127.0.0.1:8765/#tour).
 
----
+<details open>
+<summary><b>01 &nbsp; Playground to classroom</b></summary>
 
-## Campus at a Glance
+Fly past the football game and through the front doors. The first of six lessons begins at 8:45.
 
-| 1,309 Agents | 151 Days | 69 Zones | 10.98s Benchmark |
-| :---: | :---: | :---: | :---: |
-| **Synthetic Agents**<br><sub>1,020 Students & 123 Staff</sub> | **Full School Term**<br><sub>January – May 2026</sub> | **Monitored Campus Locations**<br><sub>Classrooms, Labs, Grounds</sub> | **90-Day Simulation**<br><sub>High-performance PRNG engine</sub> |
+![The paper plane crosses the playground and glides over a student's notebook](assets/classroom.gif)
 
----
+</details>
 
-## What is SchoolTwin?
+<details>
+<summary><b>02 &nbsp; Classroom to corridor</b></summary>
 
-SchoolTwin provides school principals, administrators, and policy planners with an interactive sandbox to test decisions **before deploying them in reality**. By simulating the interlinked dynamics of academics, staffing, transport, student sentiment, and facility load, SchoolTwin reveals second-order consequences of policy choices.
+Follow the plane past the lockers. In the dashboard, select a floor and switch to camera counters to check how crowded the corridors get between periods.
 
-<div align="center">
-  <img src="./assets/digital_twin.jpg" alt="SchoolTwin Digital Twin Interface" width="92%" style="border-radius: 10px; margin: 12px 0;" />
-  <p><em>Real-time 2D spatial canvas monitoring 69 campus zones, aggregate footfall streams, and agent mood dynamics.</em></p>
-</div>
+![Flight past the chalkboard and into the school corridor](assets/corridor.gif)
 
-### Key Capabilities
+</details>
 
-- **Instant Term Playback:** Load and scrub through a pre-computed 151-day synthetic term (`pack/story_baseline`) with zero generation lag.
-- **Minute-by-Minute & Time-Lapse Modes:** Observe morning arrivals, classroom rotations, lunch rushes, bus departures, and after-school events in real time or accelerated playback.
-- **Immutable Checkpoint Branching:** Branch alternative futures off any validated milestone (Term Start, Month-End, Pre-Exam, Heat Wave) without altering baseline records.
-- **Causal Consequence Engine:** Deterministic rule-based event propagation linking incidents, learning degradation, substitute coverage, and double-entry school accounting.
-- **Three-Level Agent Architecture:** 1,309 persistent individual cognitive states, sparse relationship networks, and bounded epistemic memory across students and staff.
-- **AI Principal with 4-Tier Authorization:** Evidence-based executive policy recommendations with human approval gates for high-impact actions.
-- **Optional Local LLM Reasoning:** Deep reasoning via local Ollama (`qwen3.5:4b`) with circuit breaker, instant rule-based fallback, and SHA-256 replay traces.
-- **Honest Metric Delta Comparison:** Contrast scenario runs against the baseline with explicit computational status badges (`Computed`, `Configured`, `Not modeled`, `Unavailable`).
+<details>
+<summary><b>03 &nbsp; Corridor to the principal's desk</b></summary>
 
----
+Land on the open notebook. Try a bus breakdown in Scenarios, then compare the run with its control in Results.
+
+![The plane flies through the office door and lands on the desk](assets/office.gif)
+
+</details>
+
+| In the local tour | How to move |
+| --- | --- |
+| Pilot the plane | Drag right or up to fly forward. Drag left or down to return. |
+| Fly to the next room | Scroll down, press the right arrow or use the blue flight button. |
+| Look around | Move the pointer and use the top-right expand button to hide the text. |
+| Skip the tour | Choose **Open dashboard**. Select the SchoolTwin logo to return. |
+
+The 3D tour uses a local copy of [Three.js](player/vendor/three.LICENSE.txt). Browsers without WebGL show the paper illustrations instead.
+
+## Dashboard
+
+[Open Campus locally](http://127.0.0.1:8765/#dashboard) to replay **151 days** across **69 zones** with **1,309 simulated people**. Press Space to start or pause. Select a room to inspect it, or jump to a flag on the timeline.
+
+![Campus replay showing attendance, mood, floor maps and the term timeline](assets/campus.png)
+
+| Workspace | Try this |
+| --- | --- |
+| Campus | Switch from Grade to Mood and watch how the colours change during the day. |
+| Scenarios | Pick an incident, adjust a policy or start from a saved checkpoint. |
+| Results | Compare runs, inspect the ledger or read the impact report. |
 
 ## Quickstart
 
@@ -79,24 +77,16 @@ python scripts/serve.py
 ```
 
 ### 3. Open in Browser
-Visit **[http://localhost:8765](http://localhost:8765)** for the live interactive simulator, or **[http://localhost:8765/docs/](http://localhost:8765/docs/)** for visual interactive documentation.
+Visit **[http://localhost:8765](http://localhost:8765)** for the live interactive simulator, or **[http://127.0.0.1:8765/docs/](http://127.0.0.1:8765/docs/)** for visual interactive documentation.
 
-```text
-┌────────────────────────────────────────────────────────┐
-│  SchoolTwin Operations Control                         │
-│  ├── [Option A] Replay Baseline: Jan–May 2026 Term     │
-│  └── [Option B] Create Scenario: Fork & Run What-If    │
-└────────────────────────────────────────────────────────┘
-```
-
----
+The server opens the tour by default. [Go straight to the dashboard](http://127.0.0.1:8765/#dashboard) to use the saved baseline.
 
 ## Scenario Builder & Branching
 
 Create distinct hypothetical timelines by applying events and policy levers starting from any immutable milestone:
 
 <div align="center">
-  <img src="./assets/scenario_builder.jpg" alt="Scenario Builder Interface" width="92%" style="border-radius: 10px; margin: 12px 0;" />
+  <img src="./assets/scenarios.png" alt="Scenario Builder Interface" width="92%" style="border-radius: 10px; margin: 12px 0;" />
 </div>
 
 ### Milestone Checkpoints
@@ -352,11 +342,11 @@ schooltwin/
 │   └── player.css               # Dark-tech theme with accessibility compliance
 ├── docs/
 │   ├── index.html               # Visual showcase landing page
-│   └── assets/                  # High-resolution architectural renders
+│   └── assets/                  # Tour GIFs and interface screenshots
 ├── schooltwin/
 │   ├── engine.py                # Multi-agent simulation loop & daily dispatcher
 │   ├── scenario_store.py        # Checkpoint manager & branch persistence
-│   ├── comparison.py            # Honest metric delta calculation & badging
+│   ├── compare.py            # Honest metric delta calculation & badging
 │   ├── cognitive.py             # Level 1-3 cognitive dataclasses (memory, goals, states)
 │   ├── cognitive_manager.py     # Population state vectorization & sparse graph
 │   ├── agent_decision.py        # Action catalog, validator & rule-based reasoner
