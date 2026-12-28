@@ -52,8 +52,10 @@
     return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
   };
   const FLOOR_GAP = 112, FW = 100, FH = 60;
-  const SPEEDS = { day: [['1 min / s', 1], ['5 min / s', 5], ['15 min / s', 15], ['30 min / s', 30], ['60 min / s', 60]],
-                   term: [['1 day / s', 1], ['3 days / s', 3], ['7 days / s', 7], ['14 days / s', 14]] };
+  const SPEEDS = {
+    day: [['1 min / s', 1], ['5 min / s', 5], ['15 min / s', 15], ['30 min / s', 30], ['60 min / s', 60]],
+    term: [['1 day / s', 1], ['3 days / s', 3], ['7 days / s', 7], ['14 days / s', 14]]
+  };
 
   function pxIcon(name, extraClass = '') {
     const cls = extraClass ? ` ${extraClass}` : '';
@@ -150,7 +152,7 @@
         btn.classList.toggle('active', S.crt);
       }
     }
-    try { if (typeof localStorage !== 'undefined') localStorage.setItem('st-crt', S.crt ? '1' : '0'); } catch (e) {}
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem('st-crt', S.crt ? '1' : '0'); } catch (e) { }
   }
   function toggleCRT() {
     applyCRT(!S.crt);
@@ -297,7 +299,7 @@
       btn.innerHTML = `${pxIcon(isLight ? 'sun' : 'moon')} ${isLight ? 'Light' : 'Dark'}`;
       btn.title = `Active Theme: ${isLight ? 'Light (Ivory)' : 'Dark (Ink Midnight)'}. Click to switch (Shortcut: T)`;
     }
-    try { if (typeof localStorage !== 'undefined') localStorage.setItem('st-theme', theme); } catch (e) {}
+    try { if (typeof localStorage !== 'undefined') localStorage.setItem('st-theme', theme); } catch (e) { }
     S.dirty = true;
     if (S.meta) {
       render();
@@ -328,6 +330,27 @@
     const want = new URLSearchParams(location.search).get('run') || S.index.runs[0].id;
     sel.value = want;
     await loadRun(want);
+
+    // Deep URL navigation support (?tab=run, ?ws=experiment, ?ws=impact, ?inspector=1, ?theme=dark)
+    try {
+      const params = new URLSearchParams(location.search);
+      const initialTheme = params.get('theme');
+      if (initialTheme) applyTheme(initialTheme);
+      const initialTab = params.get('tab');
+      const initialWs = params.get('ws');
+      if (initialTab) {
+        setTab(initialTab);
+      } else if (initialWs === 'experiment') {
+        setTab('run');
+      } else if (initialWs === 'impact') {
+        setTab('report');
+      }
+      if (params.get('inspector') === '1') {
+        const side = $('#side');
+        if (side) side.classList.add('open');
+      }
+    } catch (e) { }
+
     requestAnimationFrame(tick);
   }
   async function loadRun(id) {
@@ -495,11 +518,11 @@
     if (typeof f === 'string') {
       const allF = typeof allFlags === 'function' ? allFlags() : (S.meta ? S.meta.flags : []);
       f = allF.find(x => x.id === f || x.date === f) ||
-          (S.meta && S.meta.alerts ? S.meta.alerts.find(x => x.alert_id === f || x.date === f) : null) ||
-          (S.meta && S.meta.decisions ? S.meta.decisions.find(x => x.decision_id === f || x.date === f) : null) ||
-          (S.pairMeta && S.pairMeta.custom_event && (S.pairMeta.custom_event.date === f || S.pairMeta.custom_event.type === f) ? S.pairMeta.custom_event : null) ||
-          (S.pairMeta && S.pairMeta.shared_background_events ? S.pairMeta.shared_background_events.find(x => x.date === f || x.type === f) : null) ||
-          { title: f, text: 'Recorded event' };
+        (S.meta && S.meta.alerts ? S.meta.alerts.find(x => x.alert_id === f || x.date === f) : null) ||
+        (S.meta && S.meta.decisions ? S.meta.decisions.find(x => x.decision_id === f || x.date === f) : null) ||
+        (S.pairMeta && S.pairMeta.custom_event && (S.pairMeta.custom_event.date === f || S.pairMeta.custom_event.type === f) ? S.pairMeta.custom_event : null) ||
+        (S.pairMeta && S.pairMeta.shared_background_events ? S.pairMeta.shared_background_events.find(x => x.date === f || x.type === f) : null) ||
+        { title: f, text: 'Recorded event' };
     }
     const modal = $('#eventModal');
     if (!modal) return;
@@ -694,15 +717,17 @@
     }
   }
   function addUserFlag(title, sev) {
-    const f = { id: 'U-' + Date.now(), day: S.day, date: curMeta().date, minute: Math.round(S.minute), kind: 'user', sev: sev || 2, vis: 'user',
-                title: title || 'Flagged moment', text: 'Flagged by you.', zone: S.sel && S.sel.type === 'zone' ? S.sel.id : '', ref: '' };
+    const f = {
+      id: 'U-' + Date.now(), day: S.day, date: curMeta().date, minute: Math.round(S.minute), kind: 'user', sev: sev || 2, vis: 'user',
+      title: title || 'Flagged moment', text: 'Flagged by you.', zone: S.sel && S.sel.type === 'zone' ? S.sel.id : '', ref: ''
+    };
     S.userFlags.push(f);
     try {
       if (typeof sessionStorage !== 'undefined') {
         sessionStorage.setItem('st-flags-' + S.run, JSON.stringify(S.userFlags));
       }
     } catch (e) { /* private mode */ }
-    if (S.api) fetch('api/flags', { method: 'POST', body: JSON.stringify({ run: S.run, flag: f, session: getSessionId() }) }).catch(() => {});
+    if (S.api) fetch('api/flags', { method: 'POST', body: JSON.stringify({ run: S.run, flag: f, session: getSessionId() }) }).catch(() => { });
     toast('Flagged ' + f.date + ' ' + fmtT(f.minute));
     S.dirty = true; renderFlags(); drawStrips();
     return f;
@@ -797,7 +822,7 @@
   }
   function tick(ts) {
     if (S.playing && !S.busy) { const dt = Math.min((ts - S.last) / 1000, 0.25); S.last = ts; advance(dt); } else S.last = ts;
-    if (S.dirty) { render(); S.dirty = false; if (ts - S.lastPanel > 400) { S.lastPanel = ts; renderPanels(false); drawStrips(); } }
+    if (S.dirty) { render(); S.dirty = false; if (ts - S.lastPanel > 400 || (!S.playing && S.tab === 'now')) { S.lastPanel = ts; renderPanels(false); drawStrips(); } }
     requestAnimationFrame(tick);
   }
   function updateClock() {
@@ -844,8 +869,8 @@
     washroom: '#0f1822', store: '#141822', blind_spot: '#181a24', sports: '#0c1815', parking: '#111520', room: '#121722'
   };
   const TINT_LIGHT = {
-    classroom: '#F2F4F8', corridor: '#E9EDF3', stair: '#EDF0F5', ground: '#E7F0EA', canteen: '#F6F0E4', library: '#EDF1F7',
-    lab: '#EFEBF5', gate: '#E9EDF3', bus: '#EFF0E9', office: '#EDF0F6', staffroom: '#EDF0F6', infirmary: '#F7E9E7',
+    classroom: '#dee9fb', corridor: '#ffe9ad', stair: '#eee5d7', ground: '#cdebd4', canteen: '#ffddbf', library: '#cde7f6',
+    lab: '#e6ddfa', gate: '#dee6f6', bus: '#fbe3ae', office: '#f9dcc7', staffroom: '#ffdecc', infirmary: '#F7E9E7',
     washroom: '#EBEFF4', store: '#EFF1F5', blind_spot: '#F0F1F5', sports: '#E7F0EA', parking: '#E9EDF3', room: '#F2F4F8'
   };
   function renderDualCanvas(cv, D, meta, isCtrl, isTrt) {
@@ -882,10 +907,11 @@
       ctx.fillStyle = CT().floor;
       ctx.strokeStyle = CT().floorBorder;
       ctx.lineWidth = 1;
-      ctx.fillRect(o.x, o.y, FW * sc, FH * sc);
-      ctx.strokeRect(o.x, o.y, FW * sc, FH * sc);
+      roundRect(ctx, o.x, o.y, FW * sc, FH * sc, 9);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = CT().floorName;
-      ctx.font = `600 ${Math.max(10, sc * 2.6)}px system-ui,sans-serif`;
+      ctx.font = `${Math.min(20, Math.max(12, sc * 4))}px Title, sans-serif`;
       ctx.textAlign = 'left';
       ctx.fillText(meta.floors[f], o.x + 2, o.y - 5);
     });
@@ -1051,10 +1077,11 @@
       ctx.fillStyle = CT().floor;
       ctx.strokeStyle = CT().floorBorder;
       ctx.lineWidth = 1;
-      ctx.fillRect(o.x, o.y, FW * sc, FH * sc);
-      ctx.strokeRect(o.x, o.y, FW * sc, FH * sc);
+      roundRect(ctx, o.x, o.y, FW * sc, FH * sc, 9);
+      ctx.fill();
+      ctx.stroke();
       ctx.fillStyle = CT().floorName;
-      ctx.font = `600 ${Math.max(10, sc * 2.6)}px system-ui,sans-serif`;
+      ctx.font = `${Math.min(20, Math.max(12, sc * 4))}px Title, sans-serif`;
       ctx.textAlign = 'left';
       ctx.fillText(S.meta.floors[f], o.x + 2, o.y - 5);
     });
@@ -1623,6 +1650,9 @@
       <h4>Colours</h4>
       <div class="legend">${S.color === 'grade' ? BANDS.map(b => `<span><i style="background:${b[1]}"></i>${b[0]}</span>`).join('') : S.color === 'mood' ? `<span><i style="background:${CT().moodLow}"></i>low</span><span><i style="background:${CT().moodSteady}"></i>steady</span><span><i style="background:${CT().moodGood}"></i>good</span>` : `<span><i style="background:${CT().student}"></i>student</span>`}
         <span>▲ teacher</span><span>★ principal</span><span>■ staff</span><span>◆ visitor</span></div>`;
+    // Repeat the inspector's current totals above the map.
+    const register = $('#register');
+    if (register) register.innerHTML = p.querySelector('.cards').innerHTML;
   }
   function flagRow(f) {
     const who = f.kind === 'user' ? 'you' : f.kind === 'event' ? 'hidden cause' : f.kind;
@@ -1688,8 +1718,8 @@
             <h4>Bounded Event Memory (${mems.length})</h4>
             <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">
               ${mems.map(m => {
-                const bCls = m.epistemic_status === 'confirmed_fact' ? 'badge-computed' : m.epistemic_status === 'eyewitness_account' ? 'badge-configured' : 'badge-unmodeled';
-                return `
+          const bCls = m.epistemic_status === 'confirmed_fact' ? 'badge-computed' : m.epistemic_status === 'eyewitness_account' ? 'badge-configured' : 'badge-unmodeled';
+          return `
                   <div class="card" style="padding:6px 8px;font-size:11px;margin-bottom:0">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
                       <span class="badge ${bCls}" style="font-size:9px">${esc((m.epistemic_status || 'witness').replace(/_/g, ' '))}</span>
@@ -1698,22 +1728,22 @@
                     <div>${esc(m.summary || '')}</div>
                   </div>
                 `;
-              }).join('')}
+        }).join('')}
             </div>
           ` : ''}
           ${rels && rels.length ? `
             <h4>Relationship Links (${rels.length})</h4>
             <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">
               ${rels.map(r => {
-                const targetPerson = S.people[r.target_id];
-                const tName = targetPerson ? targetPerson.name : `Agent ${r.target_id}`;
-                const affColor = r.affinity >= 0.7 ? CT().better : r.affinity >= 0.4 ? CT().control : CT().warn;
-                return `
+          const targetPerson = S.people[r.target_id];
+          const tName = targetPerson ? targetPerson.name : `Agent ${r.target_id}`;
+          const affColor = r.affinity >= 0.7 ? CT().better : r.affinity >= 0.4 ? CT().control : CT().warn;
+          return `
                   <span class="chip" style="cursor:pointer" data-act="person" data-id="${esc(r.target_id)}" title="Affinity: ${esc(r.affinity)}">
                     ${esc(tName)} <small style="color:${affColor}">(${esc((r.relation_type || 'peer').replace(/_/g, ' '))})</small>
                   </span>
                 `;
-              }).join('')}
+        }).join('')}
             </div>
           ` : ''}
         `;
@@ -1757,10 +1787,10 @@
       <div class="tabs2">${kinds.map(k => `<button data-act="filter" data-k="${k}" class="${S.flt[k] !== false ? 'on' : ''}">${k}</button>`).join('')}</div>
       <div class="mut" style="margin-bottom:6px">Min severity <select id="sevSel">${['all', 'low+', 'medium+', 'high'].map((s, i) => `<option value="${i}" ${S.sevMin === i ? 'selected' : ''}>${s}</option>`).join('')}</select> · ${fl.length} flags · ${nAl} detector alerts. Alerts say <i>look here</i>, not <i>why</i>.</div>
       ${fl.length ? fl.map(f => {
-        const d = S.meta.decisions.find(x => x.decision_id === f.ref);
-        const extra = f.kind === 'decision' && d && /proposed/.test(d.status) ? `<div style="margin-top:4px"><button data-act="approve" data-id="${esc(d.decision_id)}" data-v="1">Approve</button> <button data-act="approve" data-id="${esc(d.decision_id)}" data-v="0">Reject</button> ${(S.approvals && S.approvals[d.decision_id] != null) ? '<b>' + (S.approvals[d.decision_id] ? 'approved' : 'rejected') + ' (pending re-run)</b>' : ''}</div>` : '';
-        return flagRow(f).replace('</div></div>', `</div>${extra}</div>`);
-      }).join('') : '<div class="mut">No flags match.</div>'}`;
+      const d = S.meta.decisions.find(x => x.decision_id === f.ref);
+      const extra = f.kind === 'decision' && d && /proposed/.test(d.status) ? `<div style="margin-top:4px"><button data-act="approve" data-id="${esc(d.decision_id)}" data-v="1">Approve</button> <button data-act="approve" data-id="${esc(d.decision_id)}" data-v="0">Reject</button> ${(S.approvals && S.approvals[d.decision_id] != null) ? '<b>' + (S.approvals[d.decision_id] ? 'approved' : 'rejected') + ' (pending re-run)</b>' : ''}</div>` : '';
+      return flagRow(f).replace('</div></div>', `</div>${extra}</div>`);
+    }).join('') : '<div class="mut">No flags match.</div>'}`;
     const sel = $('#sevSel'); if (sel) sel.onchange = () => { S.sevMin = +sel.value; renderFlags(); };
   }
 
@@ -1776,9 +1806,9 @@
   function renderStats() {
     const p = $('#p-stats'), cmp = S.cmp && S.cmp.meta;
     const CH = CT(); const charts = [['att', 'Attendance', x => (x * 100).toFixed(0) + '%', CH.control, .8, 1], ['mood_avg', 'Average student mood', x => x.toFixed(0), CH.scenario, 40, 80],
-      ['mood_low_share', 'Students in low mood', x => (x * 100).toFixed(0) + '%', CH.moodLow, 0, null], ['late', 'Late arrivals', x => x.toFixed(0), CH.attSteady, 0, null],
-      ['teachers_absent', 'Teachers absent', x => x.toFixed(0), CH.teacher, 0, null], ['neg', 'Negative feedback share', x => (x * 100).toFixed(0) + '%', CH.moodLow, 0, null],
-      ['canteen_peak_queue', 'Canteen queue (peak counter)', x => x.toFixed(0), CH.better, 0, null], ['alerts', 'Detector alerts per day', x => x.toFixed(0), CH.baseline, 0, null]];
+    ['mood_low_share', 'Students in low mood', x => (x * 100).toFixed(0) + '%', CH.moodLow, 0, null], ['late', 'Late arrivals', x => x.toFixed(0), CH.attSteady, 0, null],
+    ['teachers_absent', 'Teachers absent', x => x.toFixed(0), CH.teacher, 0, null], ['neg', 'Negative feedback share', x => (x * 100).toFixed(0) + '%', CH.moodLow, 0, null],
+    ['canteen_peak_queue', 'Canteen queue (peak counter)', x => x.toFixed(0), CH.better, 0, null], ['alerts', 'Detector alerts per day', x => x.toFixed(0), CH.baseline, 0, null]];
     p.innerHTML = `<div class="mut" style="margin-bottom:6px">Click a chart to jump to that day. Red ticks are medium and high flags.${cmp ? ' Grey line: ' + esc(S.cmp.id) + '.' : ''}</div>` +
       charts.map(c => `<h4>${c[1]}</h4>${sparkTag('ch-' + c[0])}`).join('');
     hooks.push(() => charts.forEach(c => spark($('#ch-' + c[0]), seriesOf(S.meta, c[0]), { fmt: c[2], color: c[3], min: c[4], max: c[5], marker: S.day, flags: true, cmp: cmp ? seriesOf(cmp, c[0]) : null, click: i => goTo(i, S.minute) })));
@@ -1893,10 +1923,10 @@
             </thead>
             <tbody>
               ${acctDiffs.map(a => {
-                const changed = a.diff !== 0;
-                const dCls = a.diff === 0 ? 'diff-zero' : (a.diff > 0 ? 'diff-neg' : 'diff-pos');
-                const dTxt = a.diff === 0 ? '—' : (a.diff > 0 ? '+' : '') + inr(a.diff);
-                return `
+        const changed = a.diff !== 0;
+        const dCls = a.diff === 0 ? 'diff-zero' : (a.diff > 0 ? 'diff-neg' : 'diff-pos');
+        const dTxt = a.diff === 0 ? '—' : (a.diff > 0 ? '+' : '') + inr(a.diff);
+        return `
                   <tr style="${changed ? 'background:rgba(179,156,255,0.06)' : ''}">
                     <td><b>${esc(a.name.replace(/_/g, ' '))}</b></td>
                     <td style="text-align:right">${inr(a.control)}</td>
@@ -1904,7 +1934,7 @@
                     <td style="text-align:right" class="${dCls}">${dTxt}</td>
                   </tr>
                 `;
-              }).join('')}
+      }).join('')}
             </tbody>
           </table>
         </div>
@@ -2327,8 +2357,8 @@
               ${selDowStr}, ${selDate} · <span style="font-family:var(--font-mono);font-size:11px">Day ${selDayIdx + 1} (Month ${curMonthMeta.num})</span>
             </div>
             ${extDayClosed(selDate)
-              ? `<div style="font-size:10.5px;margin-top:3px;color:var(--affected-amber)">⏾ School closed on this date${CBSE_EVENTS_2026[selDate] ? ` (${CBSE_EVENTS_2026[selDate].title})` : selDate < REOPEN_DATE ? ' (summer vacation)' : ''}${isStudentEvent(F.curEvType) ? ` — <b>${esc(activePresetTitle(F.curEvType))}</b> needs students on campus. First open day: <b>${firstOpenHint()}</b>` : ' (facility & staffing events still apply)'}</div>`
-              : `<div style="font-size:10.5px;margin-top:3px;color:var(--response-teal)">✓ School open — students on campus ${CBSE_EVENTS_2026[selDate] ? `(${CBSE_EVENTS_2026[selDate].title})` : ''}</div>`}
+        ? `<div style="font-size:10.5px;margin-top:3px;color:var(--affected-amber)">⏾ School closed on this date${CBSE_EVENTS_2026[selDate] ? ` (${CBSE_EVENTS_2026[selDate].title})` : selDate < REOPEN_DATE ? ' (summer vacation)' : ''}${isStudentEvent(F.curEvType) ? ` — <b>${esc(activePresetTitle(F.curEvType))}</b> needs students on campus. First open day: <b>${firstOpenHint()}</b>` : ' (facility & staffing events still apply)'}</div>`
+        : `<div style="font-size:10.5px;margin-top:3px;color:var(--response-teal)">✓ School open — students on campus ${CBSE_EVENTS_2026[selDate] ? `(${CBSE_EVENTS_2026[selDate].title})` : ''}</div>`}
           </div>
           <div style="display:flex;align-items:center;gap:6px">
             <label style="font-size:11px;color:var(--text-secondary)">Date Picker:</label>
@@ -3003,18 +3033,18 @@
           <div class="mut" style="font-size:10.5px;margin-bottom:6px">${esc(pm.event_day_impact.note)}</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px">
             ${pm.event_day_impact.metrics.map(m => {
-              const labels = { attendance_rate: 'Attendance', late: 'Late arrivals', mood_avg: 'Avg mood', queries: 'Parent queries', infirmary: 'Infirmary visits', incidents: 'Incidents logged' };
-              const fmt = v => m.id === 'attendance_rate' && v != null ? (v * 100).toFixed(1) + '%' : String(v);
-              const changed = m.delta !== null && m.delta !== 0;
-              const dTxt = m.delta === null ? '' : (m.delta > 0 ? '+' : '') + (m.id === 'attendance_rate' ? (m.delta * 100).toFixed(1) + 'pt' : String(m.delta));
-              return `<div style="background:var(--bg-subtle);padding:6px;border-radius:4px">
+      const labels = { attendance_rate: 'Attendance', late: 'Late arrivals', mood_avg: 'Avg mood', queries: 'Parent queries', infirmary: 'Infirmary visits', incidents: 'Incidents logged' };
+      const fmt = v => m.id === 'attendance_rate' && v != null ? (v * 100).toFixed(1) + '%' : String(v);
+      const changed = m.delta !== null && m.delta !== 0;
+      const dTxt = m.delta === null ? '' : (m.delta > 0 ? '+' : '') + (m.id === 'attendance_rate' ? (m.delta * 100).toFixed(1) + 'pt' : String(m.delta));
+      return `<div style="background:var(--bg-subtle);padding:6px;border-radius:4px">
                 <small style="color:var(--text-muted)">${esc(labels[m.id] || m.id)}</small>
                 <div style="font-size:11px;font-family:var(--font-mono);margin-top:2px">
                   ${esc(fmt(m.control))} → <b style="color:${changed ? 'var(--scenario-violet)' : 'var(--text-primary)'}">${esc(fmt(m.treatment))}</b>
                   ${changed ? ` <span style="color:var(--affected-amber)">${esc(dTxt)}</span>` : ''}
                 </div>
               </div>`;
-            }).join('')}
+    }).join('')}
           </div>
         </div>
       ` : ''}
@@ -3071,32 +3101,32 @@
             <span>${g.meta.icon}</span> ${esc(g.meta.group)} (${g.items.length})
           </div>
           ${g.items.map(m => {
-            const b = m.baseline, s = m.scenario, d = m.abs_diff, p = m.pct_diff;
-            const meta = getMetricDomain(m);
-            const isDiverged = d != null && d !== 0 && d !== '–' && d !== '0';
-            const isBadMetric = m.id.includes('absence') || m.id.includes('late') || m.id.includes('incident') || m.id.includes('lost') || m.id.includes('clash') || m.id.includes('stress') || m.id.includes('uncovered');
-            const favorable = isBadMetric ? (d < 0) : (d > 0);
-            const diffClass = !isDiverged ? 'diff-zero' : (favorable ? 'diff-pos' : 'diff-neg');
-            const isCurrency = meta.domain === 'finance' || m.units === 'INR' || m.units === '₹';
-            const isPct = m.units === '%';
+          const b = m.baseline, s = m.scenario, d = m.abs_diff, p = m.pct_diff;
+          const meta = getMetricDomain(m);
+          const isDiverged = d != null && d !== 0 && d !== '–' && d !== '0';
+          const isBadMetric = m.id.includes('absence') || m.id.includes('late') || m.id.includes('incident') || m.id.includes('lost') || m.id.includes('clash') || m.id.includes('stress') || m.id.includes('uncovered');
+          const favorable = isBadMetric ? (d < 0) : (d > 0);
+          const diffClass = !isDiverged ? 'diff-zero' : (favorable ? 'diff-pos' : 'diff-neg');
+          const isCurrency = meta.domain === 'finance' || m.units === 'INR' || m.units === '₹';
+          const isPct = m.units === '%';
 
-            const fmtVal = v => {
-              if (v == null || v === '–') return '–';
-              if (typeof v === 'number') {
-                if (isCurrency) return inr(v);
-                if (isPct) return v.toLocaleString() + '%';
-                return v.toLocaleString();
-              }
-              return esc(String(v));
-            };
+          const fmtVal = v => {
+            if (v == null || v === '–') return '–';
+            if (typeof v === 'number') {
+              if (isCurrency) return inr(v);
+              if (isPct) return v.toLocaleString() + '%';
+              return v.toLocaleString();
+            }
+            return esc(String(v));
+          };
 
-            const diffStr = !isDiverged ? '— No divergence' :
-              (d > 0 ? '+' : '') + (typeof d === 'number' && isCurrency ? inr(d) : String(d)) +
-              (p != null ? ` (${p > 0 ? '+' : ''}${p}%)` : (isPct ? '%' : ''));
+          const diffStr = !isDiverged ? '— No divergence' :
+            (d > 0 ? '+' : '') + (typeof d === 'number' && isCurrency ? inr(d) : String(d)) +
+            (p != null ? ` (${p > 0 ? '+' : ''}${p}%)` : (isPct ? '%' : ''));
 
-            const bCls = m.status === 'Computed' ? 'badge-computed' : m.status === 'Configured' ? 'badge-configured' : m.status === 'Not modeled' ? 'badge-unmodeled' : 'badge-unavailable';
-            const explHtml = m.explanation ? `<div class="mut" style="font-size:10px;line-height:1.3;margin-top:4px">${esc(m.explanation)}</div>` : '';
-            const chainHtml = (m.causal_chain && m.causal_chain.length > 0) ? `
+          const bCls = m.status === 'Computed' ? 'badge-computed' : m.status === 'Configured' ? 'badge-configured' : m.status === 'Not modeled' ? 'badge-unmodeled' : 'badge-unavailable';
+          const explHtml = m.explanation ? `<div class="mut" style="font-size:10px;line-height:1.3;margin-top:4px">${esc(m.explanation)}</div>` : '';
+          const chainHtml = (m.causal_chain && m.causal_chain.length > 0) ? `
               <details style="margin-top:4px">
                 <summary class="causal-toggle-btn">Trace Causal Chain (${m.causal_chain.length} step${m.causal_chain.length > 1 ? 's' : ''})</summary>
                 <div class="causal-chain-container">
@@ -3116,7 +3146,7 @@
               </details>
             ` : '';
 
-            return `
+          return `
               <div class="compare-metric-card ${isDiverged ? ('diverged ' + (favorable ? 'favorable' : 'unfavorable')) : ''}">
                 <div class="metric-card-header">
                   <div class="metric-title-group">
@@ -3146,7 +3176,7 @@
                 ${chainHtml}
               </div>
             `;
-          }).join('')}
+        }).join('')}
         `).join('');
       }
     } else {
@@ -3164,16 +3194,16 @@
             </thead>
             <tbody>
               ${displayMetrics.map(m => {
-                const b = m.baseline, s = m.scenario, d = m.abs_diff, p = m.pct_diff;
-                const meta = getMetricDomain(m);
-                const isDiverged = d != null && d !== 0 && d !== '–' && d !== '0';
-                const isBadMetric = m.id.includes('absence') || m.id.includes('late') || m.id.includes('incident') || m.id.includes('lost') || m.id.includes('clash') || m.id.includes('stress') || m.id.includes('uncovered');
-                const favorable = isBadMetric ? (d < 0) : (d > 0);
-                const diffClass = !isDiverged ? 'diff-zero' : (favorable ? 'diff-pos' : 'diff-neg');
-                const diffStr = !isDiverged ? '— No divergence' : (d > 0 ? '+' : '') + d + (p != null ? ` (${p > 0 ? '+' : ''}${p}%)` : '');
-                const bCls = m.status === 'Computed' ? 'badge-computed' : m.status === 'Configured' ? 'badge-configured' : m.status === 'Not modeled' ? 'badge-unmodeled' : 'badge-unavailable';
-                const explHtml = m.explanation ? `<div class="mut" style="font-size:10px;line-height:1.25;margin-top:2px">${esc(m.explanation)}</div>` : '';
-                const chainHtml = (m.causal_chain && m.causal_chain.length > 0) ? `
+        const b = m.baseline, s = m.scenario, d = m.abs_diff, p = m.pct_diff;
+        const meta = getMetricDomain(m);
+        const isDiverged = d != null && d !== 0 && d !== '–' && d !== '0';
+        const isBadMetric = m.id.includes('absence') || m.id.includes('late') || m.id.includes('incident') || m.id.includes('lost') || m.id.includes('clash') || m.id.includes('stress') || m.id.includes('uncovered');
+        const favorable = isBadMetric ? (d < 0) : (d > 0);
+        const diffClass = !isDiverged ? 'diff-zero' : (favorable ? 'diff-pos' : 'diff-neg');
+        const diffStr = !isDiverged ? '— No divergence' : (d > 0 ? '+' : '') + d + (p != null ? ` (${p > 0 ? '+' : ''}${p}%)` : '');
+        const bCls = m.status === 'Computed' ? 'badge-computed' : m.status === 'Configured' ? 'badge-configured' : m.status === 'Not modeled' ? 'badge-unmodeled' : 'badge-unavailable';
+        const explHtml = m.explanation ? `<div class="mut" style="font-size:10px;line-height:1.25;margin-top:2px">${esc(m.explanation)}</div>` : '';
+        const chainHtml = (m.causal_chain && m.causal_chain.length > 0) ? `
                   <details style="margin-top:4px">
                     <summary class="causal-toggle-btn">Trace Causal Chain (${m.causal_chain.length} step${m.causal_chain.length > 1 ? 's' : ''})</summary>
                     <div class="causal-chain-container">
@@ -3193,7 +3223,7 @@
                   </details>
                 ` : '';
 
-                return `
+        return `
                   <tr style="${isDiverged ? 'background:rgba(179,156,255,0.04)' : ''}">
                     <td>
                       <div style="display:flex;align-items:center;gap:6px">
@@ -3210,7 +3240,7 @@
                     <td style="text-align:center"><span class="badge ${bCls}">${esc(m.status)}</span></td>
                   </tr>
                 `;
-              }).join('')}
+      }).join('')}
             </tbody>
           </table>
         </div>
@@ -3320,12 +3350,12 @@
       try {
         const res = await getJSON(`api/report?run=${encodeURIComponent(runId)}`);
         if (res && res.ok && res.report) report = res.report;
-      } catch (e) {}
+      } catch (e) { }
     }
     if (!report) {
       try {
         report = await getJSON(S.base + runId + '/report.json');
-      } catch (e) {}
+      } catch (e) { }
     }
     if (!report) {
       report = buildFallbackReport(runId);
@@ -3463,17 +3493,17 @@
           </p>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
             ${['attendance_rate', 'closing_cash_balance', 'average_subject_mastery'].map(id => {
-              const m = findMetric(id);
-              if (!m) return '';
-              const diffStr = m.abs_diff === null || m.abs_diff === undefined ? '–' : (m.abs_diff > 0 ? '+' : '') + m.abs_diff;
-              return `
+      const m = findMetric(id);
+      if (!m) return '';
+      const diffStr = m.abs_diff === null || m.abs_diff === undefined ? '–' : (m.abs_diff > 0 ? '+' : '') + m.abs_diff;
+      return `
                 <div style="background:var(--bg-subtle);padding:8px;border-radius:6px;border:1px solid var(--border-subtle)">
                   <small style="color:var(--text-muted);display:block;font-size:10px">${esc(m.name)}</small>
                   <b style="font-size:13px;font-family:var(--font-mono);display:block;margin:2px 0">${typeof m.treatment === 'number' ? m.treatment.toLocaleString() : (typeof m.scenario === 'number' ? m.scenario.toLocaleString() : '–')} <small style="font-size:10px;color:var(--text-muted)">${esc(m.units)}</small></b>
                   <div style="font-size:10.5px;color:${(m.abs_diff || 0) < 0 && id.includes('attendance') ? 'var(--status-bad)' : 'var(--text-secondary)'}">Delta: <b>${diffStr}</b></div>
                 </div>
               `;
-            }).join('')}
+    }).join('')}
           </div>
         </div>
 
@@ -3487,12 +3517,12 @@
             <span class="badge badge-configured">Spatial Marker</span>
           </div>
           ${(() => {
-            const sec2 = sections.find(s => s.section_num === 2) || {};
-            const inc = sec2.data || {};
-            const originZone = inc.origin ? inc.origin.zone_id : (inc.zone || 'campus');
-            const dayNum = inc.day !== undefined ? inc.day : 151;
-            const minNum = inc.onset_minute !== undefined ? inc.onset_minute : (inc.minute || 540);
-            return `
+        const sec2 = sections.find(s => s.section_num === 2) || {};
+        const inc = sec2.data || {};
+        const originZone = inc.origin ? inc.origin.zone_id : (inc.zone || 'campus');
+        const dayNum = inc.day !== undefined ? inc.day : 151;
+        const minNum = inc.onset_minute !== undefined ? inc.onset_minute : (inc.minute || 540);
+        return `
               <div style="font-size:11.5px;color:var(--text-secondary);line-height:1.4">
                 <div>Incident Title: <b>${esc(inc.title || 'Operational Event')}</b></div>
                 <div>Origin Location: <b style="color:var(--origin-vermilion)">${esc(originZone)}</b> (Floor ${inc.origin ? inc.origin.floor : 0}) · Onset: <b>Day ${dayNum + 1}, ${fmtT(minNum)}</b></div>
@@ -3503,7 +3533,7 @@
                 </button>
               </div>
             `;
-          })()}
+      })()}
         </div>
 
         <!-- Section 3: Timeline & 6-Phase Progression -->
@@ -3517,17 +3547,17 @@
           </div>
           <div style="display:flex;flex-direction:column;gap:6px">
             ${(() => {
-              const sec3 = sections.find(s => s.section_num === 3) || {};
-              const phases = sec3.phases || [];
-              if (!phases.length) return '<div class="mut" style="font-size:11px">Routine uninterrupted operational timeline.</div>';
-              return phases.map((p, idx) => `
+        const sec3 = sections.find(s => s.section_num === 3) || {};
+        const phases = sec3.phases || [];
+        if (!phases.length) return '<div class="mut" style="font-size:11px">Routine uninterrupted operational timeline.</div>';
+        return phases.map((p, idx) => `
                 <div style="display:flex;gap:8px;font-size:11px;padding:4px 0;border-bottom:1px dashed var(--border-subtle)">
                   <span style="font-family:var(--font-mono);color:var(--accent);font-weight:700;min-width:55px">${fmtT(p.minute || 540)}</span>
-                  <span class="badge badge-configured" style="min-width:75px;text-align:center">${esc(p.phase || `phase_${idx+1}`)}</span>
+                  <span class="badge badge-configured" style="min-width:75px;text-align:center">${esc(p.phase || `phase_${idx + 1}`)}</span>
                   <span style="color:var(--text-primary)">${esc(p.description || '')}</span>
                 </div>
               `).join('');
-            })()}
+      })()}
           </div>
         </div>
 
@@ -3561,16 +3591,16 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             ${['attendance_rate', 'late_arrivals_mean', 'teacher_absence_total', 'uncovered_lessons_total'].map(id => {
-              const m = findMetric(id);
-              if (!m) return '';
-              return `
+        const m = findMetric(id);
+        if (!m) return '';
+        return `
                 <div style="background:var(--bg-subtle);padding:8px;border-radius:6px">
                   <div style="font-size:10px;color:var(--text-muted)">${esc(m.name)}</div>
                   <b style="font-size:12.5px;font-family:var(--font-mono);display:block;margin:2px 0">${m.treatment !== null && m.treatment !== undefined ? m.treatment : (m.scenario !== null ? m.scenario : '–')} <small style="font-size:9.5px">${esc(m.units)}</small></b>
                   <div style="font-size:10px;color:var(--text-secondary)">Baseline: ${m.baseline !== null ? m.baseline : '–'} · Delta: <b>${m.abs_diff !== null && m.abs_diff !== undefined ? (m.abs_diff > 0 ? '+' : '') + m.abs_diff : '0'}</b></div>
                 </div>
               `;
-            }).join('')}
+      }).join('')}
           </div>
         </div>
 
@@ -3585,15 +3615,15 @@
           </div>
           <div style="font-size:11px;color:var(--text-secondary);line-height:1.4">
             ${['average_subject_mastery', 'lost_instructional_hours'].map(id => {
-              const m = findMetric(id);
-              if (!m) return '';
-              return `
+        const m = findMetric(id);
+        if (!m) return '';
+        return `
                 <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border-subtle)">
                   <span><b>${esc(m.name)}:</b></span>
                   <span style="font-family:var(--font-mono)">${m.treatment !== null ? m.treatment : (m.scenario !== null ? m.scenario : '–')} ${esc(m.units)} (Delta: ${m.abs_diff !== null ? (m.abs_diff > 0 ? '+' : '') + m.abs_diff : '0'})</span>
                 </div>
               `;
-            }).join('')}
+      }).join('')}
           </div>
         </div>
 
@@ -3608,16 +3638,16 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             ${['closing_cash_balance', 'accounts_receivable_closing', 'emergency_maintenance_expense_inr'].map(id => {
-              const m = findMetric(id);
-              if (!m) return '';
-              return `
+        const m = findMetric(id);
+        if (!m) return '';
+        return `
                 <div style="background:var(--bg-subtle);padding:8px;border-radius:6px">
                   <div style="font-size:10px;color:var(--text-muted)">${esc(m.name)}</div>
                   <b style="font-size:12.5px;font-family:var(--font-mono);display:block;margin:2px 0">₹${typeof m.treatment === 'number' ? Math.round(m.treatment).toLocaleString() : (typeof m.scenario === 'number' ? Math.round(m.scenario).toLocaleString() : '–')}</b>
                   <div style="font-size:10px;color:var(--text-secondary)">Formula: <i>${esc(m.formula || 'Ledger balance')}</i></div>
                 </div>
               `;
-            }).join('')}
+      }).join('')}
           </div>
         </div>
 
@@ -3632,10 +3662,10 @@
           </div>
           <div style="font-size:11px;color:var(--text-secondary);line-height:1.4">
             ${(() => {
-              const m = findMetric('bus_fleet_availability');
-              if (!m) return '12-bus transport fleet operates on scheduled routes.';
-              return `<div><b>Fleet Availability:</b> <span style="font-family:var(--font-mono);font-weight:700">${m.treatment !== null ? m.treatment : (m.scenario !== null ? m.scenario : '98.2')}%</span> (Delta: ${m.abs_diff !== null ? (m.abs_diff > 0 ? '+' : '') + m.abs_diff : '0'}%)</div>`;
-            })()}
+        const m = findMetric('bus_fleet_availability');
+        if (!m) return '12-bus transport fleet operates on scheduled routes.';
+        return `<div><b>Fleet Availability:</b> <span style="font-family:var(--font-mono);font-weight:700">${m.treatment !== null ? m.treatment : (m.scenario !== null ? m.scenario : '98.2')}%</span> (Delta: ${m.abs_diff !== null ? (m.abs_diff > 0 ? '+' : '') + m.abs_diff : '0'}%)</div>`;
+      })()}
             <div style="margin-top:4px;color:var(--text-muted)">Routine maintenance and spare bus assignments scheduled via Sector 4 standby depot.</div>
           </div>
         </div>
@@ -3651,16 +3681,16 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             ${['mood_index_avg', 'modeled_student_stress_index'].map(id => {
-              const m = findMetric(id);
-              if (!m) return '';
-              return `
+        const m = findMetric(id);
+        if (!m) return '';
+        return `
                 <div style="background:var(--bg-subtle);padding:8px;border-radius:6px">
                   <div style="font-size:10px;color:var(--text-muted)">${esc(m.name)}</div>
                   <b style="font-size:12.5px;font-family:var(--font-mono);display:block;margin:2px 0">${m.treatment !== null ? m.treatment : (m.scenario !== null ? m.scenario : '58.7')} / 100</b>
                   <div style="font-size:9.5px;color:var(--text-muted)">Synthetic behavioral indicator; not a clinical human diagnosis.</div>
                 </div>
               `;
-            }).join('')}
+      }).join('')}
           </div>
         </div>
 
@@ -3677,12 +3707,12 @@
             Evaluates treatment deltas across matched Control and Treatment replications sharing identical background event schedules:
           </p>
           ${(() => {
-            const fpMetrics = fivePair.metrics || {};
-            const keys = Object.keys(fpMetrics);
-            if (!keys.length) {
-              return '<div class="mut" style="font-size:11px">Single-pair run evaluated. Run Standard Mode (5 Pairs) to inspect full replication variance.</div>';
-            }
-            return `
+        const fpMetrics = fivePair.metrics || {};
+        const keys = Object.keys(fpMetrics);
+        if (!keys.length) {
+          return '<div class="mut" style="font-size:11px">Single-pair run evaluated. Run Standard Mode (5 Pairs) to inspect full replication variance.</div>';
+        }
+        return `
               <div class="agg-table-wrapper">
                 <table class="agg-table">
                   <thead>
@@ -3697,10 +3727,10 @@
                   </thead>
                   <tbody>
                     ${keys.map(k => {
-                      const item = fpMetrics[k];
-                      const st = item.stats;
-                      if (!st) return '';
-                      return `
+          const item = fpMetrics[k];
+          const st = item.stats;
+          if (!st) return '';
+          return `
                         <tr>
                           <td><b>${esc(item.name || k)}</b> <small style="color:var(--text-muted)">${esc(item.units || '')}</small></td>
                           <td style="text-align:right;font-family:var(--font-mono)">${st.mean_delta > 0 ? '+' : ''}${st.mean_delta}</td>
@@ -3710,7 +3740,7 @@
                           <td style="text-align:center;font-family:var(--font-mono)">${st.count_increase} / ${st.count_decrease} / ${st.count_no_change}</td>
                         </tr>
                       `;
-                    }).join('')}
+        }).join('')}
                   </tbody>
                 </table>
               </div>
@@ -3718,7 +3748,7 @@
                 Note: Five-pair sample illustrates variance across random streams; not a claim of statistical significance.
               </div>
             `;
-          })()}
+      })()}
         </div>
 
         <!-- Section 11: Evidence-Based Recommendations -->
@@ -3732,23 +3762,23 @@
           </div>
           <div style="display:flex;flex-direction:column;gap:8px">
             ${(() => {
-              const recs = rep.sections.find(s => s.section_num === 11)?.recommendations || rep.feasible_solutions || [
-                {
-                  title: 'Standby Period Cover Faculty Recruitment',
-                  recommended_action: 'Contract 2 accredited guest lecturers on hourly basis to absorb timetable clashes.',
-                  projected_cost_inr: 28000,
-                  feasibility: 'High — Immediate administrative deployment.',
-                  tradeoff: 'Modest short-term payroll expense prevents instructional exposure lag.'
-                },
-                {
-                  title: 'Staggered Arrival Windows & Route Split Standby',
-                  recommended_action: 'Station 1 dedicated standby bus at northern corridor junction to avoid late arrivals.',
-                  projected_cost_inr: 22000,
-                  feasibility: 'Medium — Approved charter agreement with vendor.',
-                  tradeoff: 'Higher diesel expenditure offset by zero morning prayer arrivals missed.'
-                }
-              ];
-              return recs.map(r => `
+        const recs = rep.sections.find(s => s.section_num === 11)?.recommendations || rep.feasible_solutions || [
+          {
+            title: 'Standby Period Cover Faculty Recruitment',
+            recommended_action: 'Contract 2 accredited guest lecturers on hourly basis to absorb timetable clashes.',
+            projected_cost_inr: 28000,
+            feasibility: 'High — Immediate administrative deployment.',
+            tradeoff: 'Modest short-term payroll expense prevents instructional exposure lag.'
+          },
+          {
+            title: 'Staggered Arrival Windows & Route Split Standby',
+            recommended_action: 'Station 1 dedicated standby bus at northern corridor junction to avoid late arrivals.',
+            projected_cost_inr: 22000,
+            feasibility: 'Medium — Approved charter agreement with vendor.',
+            tradeoff: 'Higher diesel expenditure offset by zero morning prayer arrivals missed.'
+          }
+        ];
+        return recs.map(r => `
                 <div style="background:var(--bg-subtle);padding:8px 10px;border-radius:6px;border-left:3px solid var(--accent)">
                   <div style="display:flex;justify-content:space-between;align-items:center">
                     <b style="font-size:11.5px;color:var(--text-primary)">${esc(r.title)}</b>
@@ -3760,7 +3790,7 @@
                   </div>
                 </div>
               `).join('');
-            })()}
+      })()}
           </div>
         </div>
 
@@ -3800,7 +3830,7 @@
 
   // Window global for interactive spotlight button
   if (typeof window !== 'undefined') {
-    window.spotlightIncident = function(day, minute, zoneId) {
+    window.spotlightIncident = function (day, minute, zoneId) {
       setTab('now');
       goTo(day, minute, { pause: true });
       if (zoneId) {
@@ -4059,7 +4089,7 @@
           await loadRun(ov.name);
           toast('Loaded scenario run: ' + ov.name);
 
-            const shouldWatch = opts.watchTimeLapse !== false;
+          const shouldWatch = opts.watchTimeLapse !== false;
           if (shouldWatch) {
             setTab('now');
             S.mode = 'term';
@@ -4192,7 +4222,7 @@
                 runSel.innerHTML = S.index.runs.map(r => `<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.mode)}</option>`).join('');
                 runSel.value = pairToLoad.treatment_run;
               }
-            } catch (e) {}
+            } catch (e) { }
             await loadPairedRun(pairToLoad);
           }
         } catch (pollErr) {
@@ -4215,7 +4245,7 @@
       try {
         const res = await getJSON(`api/pair/meta?run=${encodeURIComponent(pairMetaOrId)}`);
         if (res && res.ok) pairMeta = res.pair_meta;
-      } catch (e) {}
+      } catch (e) { }
     }
     if (!pairMeta) {
       toast('Could not load paired comparison metadata.');
@@ -4336,8 +4366,63 @@
   }
   function setTab(t) {
     S.tab = t;
-    $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+
+    // Determine target workspace
+    let ws = 'historical';
+    if (t === 'run') {
+      ws = 'experiment';
+    } else if (t === 'compare' || t === 'money' || t === 'report') {
+      ws = 'impact';
+    } else {
+      ws = 'historical';
+    }
+
+    // Toggle dedicated workspace view containers
+    const wsHist = $('#wsViewHist');
+    const wsExp = $('#wsViewExp');
+    const wsImpact = $('#wsViewImpact');
+    if (wsHist) wsHist.style.display = ws === 'historical' ? 'block' : 'none';
+    if (wsExp) wsExp.style.display = ws === 'experiment' ? 'block' : 'none';
+    if (wsImpact) wsImpact.style.display = ws === 'impact' ? 'block' : 'none';
+
+    // Update primary workspace switcher buttons
+    $$('#workspaceSwitcher button').forEach(x => {
+      const isMatch = x.dataset.ws === ws;
+      x.classList.toggle('active', isMatch);
+      x.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+
+    // Update tab buttons across all tab groups
+    $$('#tabs button, .contextual-tabs button, #intelSubnav button').forEach(b => {
+      const isMatch = b.dataset.t === t;
+      b.classList.toggle('on', isMatch);
+      b.classList.toggle('active', isMatch);
+      b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+
+    // Synchronize step rail buttons
+    $$('#stepRail button').forEach(x => {
+      const step = x.dataset.step;
+      const isMatch = (step === 'replay' && t === 'now') ||
+        (step === 'create' && t === 'run') ||
+        (step === 'explore' && t === 'flags') ||
+        (step === 'report' && t === 'report') ||
+        (step === 'compare' && t === 'compare');
+      x.classList.toggle('active', isMatch);
+    });
+
+    // Toggle active panel
     $$('.panel').forEach(x => x.classList.toggle('on', x.id === 'p-' + t));
+
+    // In historical view, auto-open inspector if on inspect or flags
+    if (ws === 'historical') {
+      const side = $('#side');
+      if (side && (t === 'inspect' || t === 'flags')) {
+        side.classList.add('open');
+      }
+      S.dirty = true;
+    }
+
     renderPanels(true);
   }
 
@@ -4365,7 +4450,34 @@
     $('#bPrevFlag').onclick = () => stepFlag(-1);
     $('#bNextFlag').onclick = () => stepFlag(1);
     $('#bFlag').onclick = () => { const t = prompt ? (typeof prompt === 'function' ? prompt('Name this flag', 'Look at this') : null) : null; addUserFlag(t || 'Flagged moment'); };
-    $$('#tabs button').forEach(b => { b.onclick = () => setTab(b.dataset.t); });
+    $$('#tabs button, .contextual-tabs button').forEach(b => { b.onclick = () => setTab(b.dataset.t); });
+    $$('#intelSubnav button').forEach(b => { b.onclick = () => setTab(b.dataset.t); });
+
+    // Contextual Tactical Inspector HUD controls
+    const bToggleInsp = $('#btnToggleInspector');
+    if (bToggleInsp) {
+      bToggleInsp.onclick = () => {
+        const side = $('#side');
+        if (side) {
+          side.classList.toggle('open');
+          S.dirty = true;
+        }
+      };
+    }
+    const bCloseInsp = $('#btnCloseInspector');
+    if (bCloseInsp) {
+      bCloseInsp.onclick = () => {
+        const side = $('#side');
+        if (side) side.classList.remove('open');
+      };
+    }
+    const bPinInsp = $('#btnPinInspector');
+    if (bPinInsp) {
+      bPinInsp.onclick = () => {
+        const side = $('#side');
+        if (side) side.classList.toggle('pinned');
+      };
+    }
 
     // High-Order Workspaces binding
     const updateWsActive = wsKey => {
@@ -4433,7 +4545,7 @@
         document.body.className = v === 'off' ? 'motion-off' : v === 'reduced' ? 'reduced-motion' : '';
       }
       if (bMot) bMot.textContent = v === 'off' ? 'Motion: Off' : v === 'reduced' ? 'Motion: Reduced' : 'Motion: Full';
-      if (persist) { try { localStorage.setItem('st-motion-setting', v); } catch (e) {} }
+      if (persist) { try { localStorage.setItem('st-motion-setting', v); } catch (e) { } }
       S.dirty = true;
     };
     if (bMot) {
@@ -4478,6 +4590,20 @@
             e.preventDefault();
             landM.style.display = 'none';
             return;
+          }
+          const side = $('#side');
+          if (side && side.classList.contains('open') && !side.classList.contains('pinned')) {
+            e.preventDefault();
+            side.classList.remove('open');
+            return;
+          }
+        }
+        else if (e.key === 'i' || e.key === 'I') {
+          e.preventDefault();
+          const side = $('#side');
+          if (side) {
+            side.classList.toggle('open');
+            S.dirty = true;
           }
         }
         if (e.key === ' ') { e.preventDefault(); S.playing ? pause() : play(); }
@@ -4655,7 +4781,8 @@
       scrollTimelineToDay(S.day, false);
     };
 
-    $('#side').addEventListener('click', async e => {
+    const panelHost = $('#mainContent') || $('#side') || doc.body;
+    panelHost.addEventListener('click', async e => {
       const pill = e.target.closest('.report-toc-pill');
       if (pill) {
         e.preventDefault();
@@ -4886,7 +5013,7 @@
       }
     });
 
-    $('#side').addEventListener('change', e => {
+    panelHost.addEventListener('change', e => {
       const f = e.target.dataset.f, dis = e.target.dataset.dis;
       if (f) {
         const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;

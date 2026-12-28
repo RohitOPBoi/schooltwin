@@ -3,27 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SchoolTwin — Operational Digital Twin Console</title>
-<!-- Dependency-free & offline-first: System font stack, no remote CDNs -->
+<title>SchoolTwin | A day at Saraswati Heights</title>
+<!-- Dependency-free & offline-first: System monospace pixel stack, no remote CDNs -->
 <link rel="stylesheet" href="player.css">
+<link rel="stylesheet" href="notebook.css">
 </head>
 <body>
 <div id="app">
-  <!-- Top Navigation & Controls Header -->
+  <!-- Top Navigation & Retro Arcade Header -->
   <header id="top">
     <div class="brand-group">
       <div class="brand" id="brandBtn" title="SchoolTwin Digital Twin Overview">
-        <span class="brand-logo"></span> SchoolTwin
+        <span class="brand-logo">
+          <!-- 2-bit Pixel School Emblem -->
+          <svg class="px-icon" width="18" height="18" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="7" y="1" width="2" height="3" fill="var(--pop-highlight)"/>
+            <polygon points="8,3 2,6 14,6" fill="currentColor"/>
+            <rect x="3" y="6" width="10" height="8" fill="var(--bg-surface-elevated)"/>
+            <rect x="5" y="8" width="2" height="2" fill="var(--pop-cyan)"/>
+            <rect x="9" y="8" width="2" height="2" fill="var(--pop-cyan)"/>
+            <rect x="7" y="10" width="2" height="4" fill="var(--pop-gold)"/>
+            <rect x="2" y="14" width="12" height="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">SchoolTwin</span>
         <small id="schoolName">Saraswati Heights Senior Secondary School</small>
       </div>
       <div class="synthetic-badge" title="Saraswati Heights is a synthetic computational model. Sensing is strictly aggregate zone counters.">
-        <span class="dot-live"></span> Synthetic Twin · 1,309 agents
+        <span class="dot-live"></span> SYS: ACTIVE · 1,309 AGENTS
       </div>
     </div>
 
-    <!-- Three High-Order Workspaces (Editorial Civic-Operations Navigation) -->
+    <!-- PRIMARY UNIFIED NAVIGATION: Three High-Order Workspaces -->
     <div class="workspace-switcher" id="workspaceSwitcher" role="tablist" aria-label="High-order Workspaces">
-      <button class="ws-btn active" id="wsBtnHist" data-ws="historical" role="tab" aria-selected="true" title="Workspace A: Historical School (Replay 151-day baseline and checkpoints)">
+      <button class="ws-btn active" id="wsBtnHist" data-ws="historical" role="tab" aria-selected="true" title="Workspace 1: Historical School (Replay 151-day baseline and checkpoints)">
         <span class="ws-icon">
           <svg class="px-icon anim-sprite" width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
             <polygon points="8,1 1,5 15,5" fill="currentColor"/>
@@ -35,9 +48,9 @@
             <rect x="1" y="13" width="14" height="2" fill="currentColor"/>
           </svg>
         </span>
-        <span class="ws-title">Historical School</span>
+        <span class="ws-title">Campus</span>
       </button>
-      <button class="ws-btn" id="wsBtnExp" data-ws="experiment" role="tab" aria-selected="false" title="Workspace B: Experiment Workspace (Paired sandbox, 5-pair runs, dual map)">
+      <button class="ws-btn" id="wsBtnExp" data-ws="experiment" role="tab" aria-selected="false" title="Workspace 2: Experiment Lab (Custom incident injection, policy configuration, calendar)">
         <span class="ws-icon">
           <svg class="px-icon anim-sprite" width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
             <rect x="4" y="1" width="3" height="4" fill="currentColor"/>
@@ -47,9 +60,9 @@
             <rect x="2" y="13" width="12" height="2" fill="currentColor"/>
           </svg>
         </span>
-        <span class="ws-title">Experiment Workspace</span>
+        <span class="ws-title">Scenarios</span>
       </button>
-      <button class="ws-btn" id="wsBtnImpact" data-ws="impact" role="tab" aria-selected="false" title="Workspace C: Impact & Decisions (13-section report, causal provenance & recommendations)">
+      <button class="ws-btn" id="wsBtnImpact" data-ws="impact" role="tab" aria-selected="false" title="Workspace 3: Decision Intelligence (Control vs treatment, financial ledger, 13-section report)">
         <span class="ws-icon">
           <svg class="px-icon anim-sprite" width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
             <rect x="2" y="1" width="2" height="13" fill="currentColor"/>
@@ -59,11 +72,11 @@
             <rect x="11" y="3" width="2" height="10" fill="var(--pop-highlight)"/>
           </svg>
         </span>
-        <span class="ws-title">Impact & Decisions</span>
+        <span class="ws-title">Results</span>
       </button>
     </div>
 
-    <!-- Step Rail (Replay -> Create -> Run -> Explore -> Report -> Compare) -->
+    <!-- Stepped Workflow Pipeline (Contextual Quick Transitions) -->
     <nav id="stepRail" class="step-rail" aria-label="Simulation Workflow Steps">
       <button data-step="replay" class="step-btn active" id="btnStepReplay" title="Inspect baseline historical playback">
         <span class="step-num">1</span>
@@ -91,9 +104,8 @@
       </button>
     </nav>
 
-    <!-- Top Action Toolbar -->
+    <!-- Top Action Toolbar & Arcade Telemetry HUD -->
     <div class="header-right">
-      <!-- Arcade Telemetry HUD Marquee -->
       <div class="arcade-hud-counters">
         <div class="hud-box hud-coin" title="Campus Treasury Reserves">
           <svg class="px-icon anim-sprite" width="12" height="12" viewBox="0 0 10 10" shape-rendering="crispEdges">
@@ -135,209 +147,293 @@
     <span><b>Synthetic Simulation Notice:</b> Saraswati Heights is a synthetic school model.</span>
   </div>
 
-  <main>
-    <!-- Stage: Campus Map Canvas -->
-    <section id="stage">
-      <!-- Floating Map Toolbar -->
-      <div class="map-floating-bar" id="mapToolbar">
-        <div class="seg" id="floorSeg" title="Campus Floor Selection">
-          <button data-v="all" class="on">All Floors</button>
-          <button data-v="0">Ground</button>
-          <button data-v="1">Floor 1</button>
-          <button data-v="2">Floor 2</button>
-        </div>
-        <div class="seg" id="layerSeg" title="Switch between Simulation and Camera Counters">
-          <button data-v="reality" class="on">Simulation</button>
-          <button data-v="camera">Camera Counters</button>
-        </div>
-        <div class="seg" id="colorSeg" title="Color coding of agents">
-          <button data-v="grade" class="on">Grade</button>
-          <button data-v="mood">Mood</button>
-          <button data-v="role">Role</button>
-        </div>
-        <div class="seg" id="cmpModeSeg" style="display:none" title="Switch between Spatial and Metric comparison view">
-          <button data-v="spatial" class="on">Spatial Diff</button>
-          <button data-v="metric">Metric Diff</button>
-        </div>
-      </div>
+  <!-- MAIN WORKSPACE VIEWPORT -->
+  <main id="mainContent">
 
-      <canvas id="map"></canvas>
-      <!-- CRT Scanlines Overlay on Stage Screen -->
-      <div id="crtOverlay" class="scanlines-overlay"></div>
+    <!-- =========================================================================
+         WORKSPACE 1: HISTORICAL SCHOOL (Dominant Simulation Environment)
+         ========================================================================= -->
+    <div id="wsViewHist" class="workspace-view active" data-workspace="historical">
+      <section id="stage" class="stage-dominant">
+        <!-- Floating Map Toolbar -->
+        <div class="map-floating-bar" id="mapToolbar">
+          <div class="seg" id="floorSeg" title="Campus Floor Selection">
+            <button data-v="all" class="on">All Floors</button>
+            <button data-v="0">Ground</button>
+            <button data-v="1">Floor 1</button>
+            <button data-v="2">Floor 2</button>
+          </div>
+          <div class="seg" id="layerSeg" title="Switch between Simulation and Camera Counters">
+            <button data-v="reality" class="on">Simulation</button>
+            <button data-v="camera">Camera Counters</button>
+          </div>
+          <div class="seg" id="colorSeg" title="Color coding of agents">
+            <button data-v="grade" class="on">Grade</button>
+            <button data-v="mood">Mood</button>
+            <button data-v="role">Role</button>
+          </div>
+          <div class="seg" id="cmpModeSeg" style="display:none" title="Switch between Spatial and Metric comparison view">
+            <button data-v="spatial" class="on">Spatial Diff</button>
+            <button data-v="metric">Metric Diff</button>
+          </div>
+          <button id="btnToggleInspector" class="btn-entry btn-inspector-toggle" title="Toggle Contextual Tactical Inspector HUD (Shortcut: I)">
+            <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges">
+              <rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2"/>
+              <rect x="7" y="3" width="2" height="6" fill="currentColor"/>
+            </svg>
+            <span>Inspector</span>
+          </button>
+        </div>
 
-      <!-- Synchronized Dual Comparison Canvas Viewport -->
-      <div id="mapDualContainer" class="map-dual-container" style="display:none">
-        <div class="map-half map-half-ctrl">
-          <div class="map-half-header">
-            <div class="map-half-title">
-              <span class="badge-branch badge-branch-ctrl">1P · Control</span>
-              <span id="ctrlRunTitle" class="map-run-sub">No Custom Event · Shared Background</span>
+        <!-- Campus Map Canvas Stack -->
+        <div id="register" aria-label="Campus summary"></div>
+        <canvas id="map"></canvas>
+        <div id="crtOverlay" class="scanlines-overlay"></div>
+
+        <!-- Synchronized Dual Comparison Canvas Viewport -->
+        <div id="mapDualContainer" class="map-dual-container" style="display:none">
+          <div class="map-half map-half-ctrl">
+            <div class="map-half-header">
+              <div class="map-half-title">
+                <span class="badge-branch badge-branch-ctrl">1P · Control</span>
+                <span id="ctrlRunTitle" class="map-run-sub">No Custom Event · Shared Background</span>
+              </div>
+              <div class="map-half-metrics" id="ctrlQuickMetrics">
+                <span class="qmetric"><small>Att:</small> <b id="ctrlAttVal">—</b></span>
+                <span class="qmetric"><small>Mood:</small> <b id="ctrlMoodVal">—</b></span>
+                <span class="qmetric"><small>Incidents:</small> <b id="ctrlIncVal">0</b></span>
+              </div>
             </div>
-            <div class="map-half-metrics" id="ctrlQuickMetrics">
-              <span class="qmetric"><small>Att:</small> <b id="ctrlAttVal">—</b></span>
-              <span class="qmetric"><small>Mood:</small> <b id="ctrlMoodVal">—</b></span>
-              <span class="qmetric"><small>Incidents:</small> <b id="ctrlIncVal">0</b></span>
+            <canvas id="mapCtrl"></canvas>
+          </div>
+          <div class="map-half map-half-trt">
+            <div class="map-half-header">
+              <div class="map-half-title">
+                <span class="badge-branch badge-branch-trt">2P · Treatment</span>
+                <span id="trtRunTitle" class="map-run-sub">With Custom Event</span>
+              </div>
+              <div class="map-half-metrics" id="trtQuickMetrics">
+                <span class="qmetric"><small>Att:</small> <b id="trtAttVal">—</b></span>
+                <span class="qmetric"><small>Mood:</small> <b id="trtMoodVal">—</b></span>
+                <span class="qmetric"><small>Incidents:</small> <b id="trtIncVal">0</b></span>
+              </div>
+            </div>
+            <canvas id="mapTrt"></canvas>
+          </div>
+        </div>
+
+        <div id="banner"></div>
+
+        <!-- Active Scenario Banner -->
+        <div id="scenBanner" class="scen-banner" style="display:none">
+          <span class="scen-banner-pulse"></span>
+          <div class="scen-banner-info">
+            <b id="scenBannerTitle">Scenario Time-lapse Active</b>
+            <span id="scenBannerSub">Watching simulated campus</span>
+          </div>
+          <div class="scen-banner-ctrls">
+            <button id="scenBannerToggleBtn" type="button" class="scen-banner-btn">
+              <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="1" y="1" width="3" height="8" fill="currentColor"/><rect x="6" y="1" width="3" height="8" fill="currentColor"/></svg>
+              Pause
+            </button>
+            <button id="scenBannerReplayBtn" type="button" class="scen-banner-btn">
+              <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><polygon points="8,1 3,5 8,9" fill="currentColor"/></svg>
+              Replay
+            </button>
+            <button id="scenBannerCloseBtn" type="button" class="scen-banner-close" title="Dismiss">
+              <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><polygon points="1,2 2,1 5,4 8,1 9,2 6,5 9,8 8,9 5,6 2,9 1,8 4,5" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="tip"></div>
+        <div id="toast"></div>
+
+        <!-- CONTEXTUAL SLIDING TACTICAL INSPECTOR (Slides in over the right side of the campus map) -->
+        <aside id="side" class="context-inspector">
+          <div class="inspector-header">
+            <div class="inspector-title-group">
+              <svg class="px-icon anim-sprite" width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                <rect x="2" y="2" width="12" height="12" fill="var(--pop-highlight)"/>
+                <rect x="4" y="4" width="8" height="8" fill="var(--bg-base)"/>
+                <rect x="7" y="6" width="2" height="4" fill="var(--pop-highlight)"/>
+              </svg>
+              <span class="inspector-heading" id="inspectorHeading">Campus notes</span>
+            </div>
+            <div class="inspector-header-actions">
+              <button id="btnPinInspector" class="inspector-btn" title="Pin / Dock Inspector">📌</button>
+              <button id="btnCloseInspector" class="inspector-btn btn-close" title="Close Inspector (Esc)">✕</button>
             </div>
           </div>
-          <canvas id="mapCtrl"></canvas>
-        </div>
-        <div class="map-half map-half-trt">
-          <div class="map-half-header">
-            <div class="map-half-title">
-              <span class="badge-branch badge-branch-trt">2P · Treatment</span>
-              <span id="trtRunTitle" class="map-run-sub">With Custom Event</span>
+          <nav id="tabs" class="drawer-tabs contextual-tabs" role="tablist">
+            <button data-t="now" class="on" role="tab" aria-selected="true">Now</button>
+            <button data-t="inspect" role="tab" aria-selected="false">Inspect</button>
+            <button data-t="flags" role="tab" aria-selected="false">Flags</button>
+            <button data-t="stats" role="tab" aria-selected="false">Trends</button>
+          </nav>
+          <div class="inspector-body">
+            <div class="panel on" id="p-now"></div>
+            <div class="panel" id="p-inspect"></div>
+            <div class="panel" id="p-flags"></div>
+            <div class="panel" id="p-stats"></div>
+          </div>
+        </aside>
+
+        <!-- FLOATING RETRO ARCADE TRANSPORT CAPSULE -->
+        <footer id="dock" class="dock-floating">
+          <div id="transport">
+            <button id="bPrevFlag" title="Previous flag  [">
+              <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="2" width="2" height="8" fill="currentColor"/><polygon points="10,2 4,6 10,10" fill="currentColor"/></svg>
+            </button>
+            <button id="bBack" title="Back 1 min  ←">
+              <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="9,2 3,6 9,10" fill="currentColor"/></svg>
+            </button>
+            <button id="bPlay" title="Play / pause  Space" class="primary">
+              <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="3,2 10,6 3,10" fill="currentColor"/></svg>
+            </button>
+            <button id="bFwd" title="Forward 1 min  →">
+              <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="3,2 9,6 3,10" fill="currentColor"/></svg>
+            </button>
+            <button id="bNextFlag" title="Next flag  ]">
+              <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="2,2 8,6 2,10" fill="currentColor"/><rect x="9" y="2" width="2" height="8" fill="currentColor"/></svg>
+            </button>
+            <select id="modeSel" class="select-field" title="What advances while playing">
+              <option value="day">Watch the day</option>
+              <option value="term">Time-lapse the term</option>
+            </select>
+            <select id="speedSel" class="select-field" title="Replay speed"></select>
+            <label class="chk"><input type="checkbox" id="chkPause" checked> pause at flags</label>
+            <label class="chk"><input type="checkbox" id="chkSkip" checked> skip closed days</label>
+            <button id="bFlag" class="btn-subtle" title="Flag this moment  F">
+              <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="1" width="2" height="10" fill="currentColor"/><polygon points="4,2 10,4 4,6" fill="var(--pop-highlight)"/></svg>
+              Flag moment
+            </button>
+          </div>
+          <div class="timeline-nav-bar">
+            <div class="timeline-nav-group">
+              <button id="tlJumpStart" class="btn-timeline-jump" title="Jump to Day 1 (Term Start)">
+                <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="8" fill="currentColor"/><polygon points="8,1 3,5 8,9" fill="currentColor"/></svg>
+                Day 1
+              </button>
+              <button id="tlJumpSeam" class="btn-timeline-jump" title="Jump to Day 151 (Baseline / Future Seam)">
+                <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><polygon points="6,1 2,5 5,5 4,9 8,4 5,4" fill="var(--pop-gold)"/></svg>
+                Day 151 Seam
+              </button>
+              <button id="tlJumpActive" class="btn-timeline-jump" title="Center timeline on active playhead">
+                <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="1" y="4" width="8" height="2" fill="var(--pop-highlight)"/><rect x="4" y="1" width="2" height="8" fill="var(--pop-highlight)"/></svg>
+                Active Day
+              </button>
+              <button id="tlJumpEnd" class="btn-timeline-jump" title="Jump to Final Day">
+                End Day
+                <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><polygon points="2,1 7,5 2,9" fill="currentColor"/><rect x="7" y="1" width="2" height="8" fill="currentColor"/></svg>
+              </button>
             </div>
-            <div class="map-half-metrics" id="trtQuickMetrics">
-              <span class="qmetric"><small>Att:</small> <b id="trtAttVal">—</b></span>
-              <span class="qmetric"><small>Mood:</small> <b id="trtMoodVal">—</b></span>
-              <span class="qmetric"><small>Incidents:</small> <b id="trtIncVal">0</b></span>
+            <div class="timeline-zoom-group">
+              <span class="timeline-zoom-label">Timeline Zoom:</span>
+              <button id="tlZoomOut" class="btn-timeline-zoom" title="Zoom out timeline">−</button>
+              <span id="tlZoomLevel" class="timeline-zoom-val">1.0×</span>
+              <button id="tlZoomIn" class="btn-timeline-zoom" title="Zoom in timeline">+</button>
+              <button id="tlZoomReset" class="btn-timeline-zoom" title="Reset zoom">Reset</button>
             </div>
           </div>
-          <canvas id="mapTrt"></canvas>
+          <div class="timeline-canvases">
+            <div class="day-strip-scroll-wrap" id="dayStripScroll">
+              <canvas id="dayStrip" height="64" title="Term Timeline (Days 0–150 Baseline | Day 151+ Scenario) — Scroll horizontally or use jump controls"></canvas>
+            </div>
+            <canvas id="minStrip" height="34" title="Day Minute Strip (8:00 AM – 3:00 PM)"></canvas>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- =========================================================================
+         WORKSPACE 2: EXPERIMENT LAB (Dedicated Full-Screen Scenario Deck)
+         ========================================================================= -->
+    <div id="wsViewExp" class="workspace-view" data-workspace="experiment" style="display:none">
+      <div class="lab-workspace-frame">
+        <div class="lab-header-banner">
+          <div class="lab-title-area">
+            <div class="pixel-badge-accent">WORKSPACE 2 // EXPERIMENT LAB</div>
+            <h2 class="lab-main-title">Scenario builder</h2>
+            <p class="lab-subtitle">Change an event or a policy and see how the term unfolds.</p>
+          </div>
+          <div class="lab-header-quick-stats">
+            <div class="stat-pill"><b>BRANCH SEAM:</b> Day 151 (2026-06-01)</div>
+            <div class="stat-pill"><b>STUDENTS:</b> 1,200 CBSE Delhi</div>
+            <div class="stat-pill"><b>ENGINE:</b> Deterministic PRNG</div>
+          </div>
+        </div>
+        <div class="lab-workbench-body">
+          <div class="panel" id="p-run"></div>
         </div>
       </div>
-      <div id="banner"></div>
+    </div>
 
-      <!-- Active Scenario Banner -->
-      <div id="scenBanner" class="scen-banner" style="display:none">
-        <span class="scen-banner-pulse"></span>
-        <div class="scen-banner-info">
-          <b id="scenBannerTitle">Scenario Time-lapse Active</b>
-          <span id="scenBannerSub">Watching simulated campus</span>
+    <!-- =========================================================================
+         WORKSPACE 3: DECISION INTELLIGENCE (Dedicated Analytical Intelligence Center)
+         ========================================================================= -->
+    <div id="wsViewImpact" class="workspace-view" data-workspace="impact" style="display:none">
+      <div class="intelligence-workspace-frame">
+        <div class="intel-header-banner">
+          <div class="intel-title-area">
+            <div class="pixel-badge-gold">WORKSPACE 3 // DECISION INTELLIGENCE</div>
+            <h2 class="intel-main-title">School reports</h2>
+            <p class="intel-subtitle">Compare two runs, check balances and review decisions.</p>
+          </div>
+          <nav class="intel-subnav" id="intelSubnav" role="tablist">
+            <button class="intel-tab-btn active" data-t="compare" id="btnIntelCompare" role="tab" aria-selected="true">
+              <span class="pixel-tab-bullet">■</span> Compare runs
+            </button>
+            <button class="intel-tab-btn" data-t="money" id="btnIntelMoney" role="tab" aria-selected="false">
+              <span class="pixel-tab-bullet">■</span> Ledger
+            </button>
+            <button class="intel-tab-btn" data-t="report" id="btnIntelReport" role="tab" aria-selected="false">
+              <span class="pixel-tab-bullet">■</span> Impact report
+            </button>
+          </nav>
         </div>
-        <div class="scen-banner-ctrls">
-          <button id="scenBannerToggleBtn" type="button" class="scen-banner-btn">
-            <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="1" y="1" width="3" height="8" fill="currentColor"/><rect x="6" y="1" width="3" height="8" fill="currentColor"/></svg>
-            Pause
-          </button>
-          <button id="scenBannerReplayBtn" type="button" class="scen-banner-btn">
-            <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><polygon points="8,1 3,5 8,9" fill="currentColor"/></svg>
-            Replay
-          </button>
-          <button id="scenBannerCloseBtn" type="button" class="scen-banner-close" title="Dismiss">
-            <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><polygon points="1,2 2,1 5,4 8,1 9,2 6,5 9,8 8,9 5,6 2,9 1,8 4,5" fill="currentColor"/></svg>
-          </button>
+        <div class="intel-content-body">
+          <div class="panel" id="p-compare"></div>
+          <div class="panel" id="p-money"></div>
+          <div class="panel" id="p-report"></div>
         </div>
       </div>
+    </div>
 
-      <div id="tip"></div>
-      <div id="toast"></div>
-    </section>
-
-    <!-- Context Drawer (Changes dynamically with workflow step) -->
-    <aside id="side">
-      <nav id="tabs" class="drawer-tabs">
-        <button data-t="now" class="on">Now</button>
-        <button data-t="inspect">Inspect</button>
-        <button data-t="flags">Flags</button>
-        <button data-t="stats">Trends</button>
-        <button data-t="money">Money</button>
-        <button data-t="run">Builder</button>
-        <button data-t="compare">Compare</button>
-        <button data-t="report">Report</button>
-      </nav>
-      <div class="panel on" id="p-now"></div>
-      <div class="panel" id="p-inspect"></div>
-      <div class="panel" id="p-flags"></div>
-      <div class="panel" id="p-stats"></div>
-      <div class="panel" id="p-money"></div>
-      <div class="panel" id="p-run"></div>
-      <div class="panel" id="p-compare"></div>
-      <div class="panel" id="p-report"></div>
-    </aside>
   </main>
-
-  <!-- Timeline Dock -->
-  <footer id="dock">
-    <div id="transport">
-      <button id="bPrevFlag" title="Previous flag  [">
-        <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="2" width="2" height="8" fill="currentColor"/><polygon points="10,2 4,6 10,10" fill="currentColor"/></svg>
-      </button>
-      <button id="bBack" title="Back 1 min  ←">
-        <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="9,2 3,6 9,10" fill="currentColor"/></svg>
-      </button>
-      <button id="bPlay" title="Play / pause  Space" class="primary">
-        <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="3,2 10,6 3,10" fill="currentColor"/></svg>
-      </button>
-      <button id="bFwd" title="Forward 1 min  →">
-        <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="3,2 9,6 3,10" fill="currentColor"/></svg>
-      </button>
-      <button id="bNextFlag" title="Next flag  ]">
-        <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><polygon points="2,2 8,6 2,10" fill="currentColor"/><rect x="9" y="2" width="2" height="8" fill="currentColor"/></svg>
-      </button>
-      <select id="modeSel" class="select-field" title="What advances while playing">
-        <option value="day">Watch the day</option>
-        <option value="term">Time-lapse the term</option>
-      </select>
-      <select id="speedSel" class="select-field" title="Replay speed"></select>
-      <label class="chk"><input type="checkbox" id="chkPause" checked> pause at flags</label>
-      <label class="chk"><input type="checkbox" id="chkSkip" checked> skip closed days</label>
-      <button id="bFlag" class="btn-subtle" title="Flag this moment  F">
-        <svg class="px-icon" width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="1" width="2" height="10" fill="currentColor"/><polygon points="4,2 10,4 4,6" fill="var(--pop-highlight)"/></svg>
-        Flag moment
-      </button>
-    </div>
-    <div class="timeline-nav-bar">
-      <div class="timeline-nav-group">
-        <button id="tlJumpStart" class="btn-timeline-jump" title="Jump to Day 1 (Term Start)">
-          <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="1" y="1" width="2" height="8" fill="currentColor"/><polygon points="8,1 3,5 8,9" fill="currentColor"/></svg>
-          Day 1
-        </button>
-        <button id="tlJumpSeam" class="btn-timeline-jump" title="Jump to Day 151 (Baseline / Future Seam)">
-          <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><polygon points="6,1 2,5 5,5 4,9 8,4 5,4" fill="var(--pop-gold)"/></svg>
-          Day 151 Seam
-        </button>
-        <button id="tlJumpActive" class="btn-timeline-jump" title="Center timeline on active playhead">
-          <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="1" y="4" width="8" height="2" fill="var(--pop-highlight)"/><rect x="4" y="1" width="2" height="8" fill="var(--pop-highlight)"/></svg>
-          Active Day
-        </button>
-        <button id="tlJumpEnd" class="btn-timeline-jump" title="Jump to Final Day">
-          End Day
-          <svg class="px-icon" width="10" height="10" viewBox="0 0 10 10" shape-rendering="crispEdges"><polygon points="2,1 7,5 2,9" fill="currentColor"/><rect x="7" y="1" width="2" height="8" fill="currentColor"/></svg>
-        </button>
-      </div>
-      <div class="timeline-zoom-group">
-        <span class="timeline-zoom-label">Timeline Zoom:</span>
-        <button id="tlZoomOut" class="btn-timeline-zoom" title="Zoom out timeline">−</button>
-        <span id="tlZoomLevel" class="timeline-zoom-val">1.0×</span>
-        <button id="tlZoomIn" class="btn-timeline-zoom" title="Zoom in timeline">+</button>
-        <button id="tlZoomReset" class="btn-timeline-zoom" title="Reset zoom">Reset</button>
-      </div>
-    </div>
-    <div class="timeline-canvases">
-      <div class="day-strip-scroll-wrap" id="dayStripScroll">
-        <canvas id="dayStrip" height="64" title="Term Timeline (Days 0–150 Baseline | Day 151+ Scenario) — Scroll horizontally or use jump controls"></canvas>
-      </div>
-      <canvas id="minStrip" height="34" title="Day Minute Strip (8:00 AM – 3:00 PM)"></canvas>
-    </div>
-  </footer>
 </div>
 
 <!-- Welcome Landing Modal -->
 <div id="landingModal" class="modal-backdrop" style="display:none">
-  <div class="modal-box">
+  <div class="modal-box pixel-modal-box">
     <div class="modal-header">
-      <h2>Welcome to SchoolTwin</h2>
+      <div class="pixel-modal-title">
+        <svg class="px-icon" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="12" height="12" fill="var(--pop-gold)"/>
+          <rect x="5" y="5" width="6" height="6" fill="#000"/>
+        </svg>
+        <h2>WELCOME TO SCHOOLTWIN // SIMULATION ARCADE</h2>
+      </div>
       <button class="modal-close" id="modalClose">✕</button>
     </div>
     <div class="modal-body">
-      <p>A deterministic digital twin of a synthetic Delhi CBSE school (1,309 people, 69 zones, 12 bus routes, 19 aggregate camera counters). Explore the verified 5-month historical baseline or branch into custom "what-if" scenarios starting from Day 151.</p>
+      <p class="dialogue-text">A deterministic digital twin of a synthetic Delhi CBSE school (1,309 people, 69 zones, 12 bus routes, 19 aggregate camera counters). Explore the verified 5-month historical baseline or branch into custom "what-if" scenarios starting from Day 151.</p>
       <div class="entry-cards">
-        <div class="entry-card" id="cardReplay">
-          <div class="card-badge">Option A</div>
-          <h3>Replay Baseline History</h3>
-          <p>Immediately inspect the pre-generated 151-day term history without waiting. Scrub minute-by-minute, inspect student mood trajectories, and review detector alerts.</p>
+        <div class="entry-card pixel-card" id="cardReplay">
+          <div class="card-badge">OPTION 1</div>
+          <h3>REPLAY BASELINE HISTORY</h3>
+          <p>Inspect the pre-generated 151-day term history. Scrub minute-by-minute, inspect student mood trajectories, and review detector alerts.</p>
           <button class="primary btn-block">Open Baseline History</button>
         </div>
-        <div class="entry-card" id="cardScenario">
-          <div class="card-badge">Option B</div>
-          <h3>Create a Scenario</h3>
-          <p>Branch from Day 151 (Month 6) or an earlier checkpoint. Schedule incidents (water cooler breakdown, strike, altercation), configure reopening dates, and run independent simulations.</p>
+        <div class="entry-card pixel-card" id="cardScenario">
+          <div class="card-badge">OPTION 2</div>
+          <h3>CREATE A SCENARIO</h3>
+          <p>Branch from Day 151 (Month 6) or earlier checkpoints. Schedule incidents, configure reopening dates, and run independent simulations.</p>
           <button class="btn-block">Launch Scenario Builder</button>
         </div>
       </div>
       <div class="modal-foot-note">
-        <b>Deterministic & Offline:</b> Runs 100% locally with reproducible random seeds. No paid API keys or cloud dependencies.
+        <b>DETERMINISTIC & OFFLINE:</b> Runs 100% locally with reproducible random seeds. No paid cloud dependencies.
       </div>
     </div>
   </div>
@@ -345,7 +441,7 @@
 
 <!-- Interactive Event / Incident Detail Modal -->
 <div id="eventModal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="evModalTitle">
-  <div class="modal-box event-modal-box">
+  <div class="modal-box event-modal-box pixel-modal-box">
     <div class="modal-header">
       <div class="event-modal-title-group">
         <span id="evModalIcon" class="event-type-icon">
@@ -386,25 +482,25 @@
       </div>
 
       <!-- Narrative Section -->
-      <div class="event-section-card">
+      <div class="event-section-card pixel-card">
         <div class="event-section-heading">Detailed Event Narrative</div>
         <div id="evModalDesc" class="event-narrative-text">Description goes here...</div>
       </div>
 
       <!-- Specifics Grid: Evidence & Actions -->
       <div id="evModalDetailsGrid" class="event-details-grid">
-        <div class="event-section-card">
+        <div class="event-section-card pixel-card">
           <div class="event-section-heading">Sensory / Audit Evidence</div>
           <div id="evModalEvidence" class="event-detail-content">No sensor anomalies detected.</div>
         </div>
-        <div class="event-section-card">
+        <div class="event-section-card pixel-card">
           <div class="event-section-heading">Administrative Action</div>
           <div id="evModalResponse" class="event-detail-content">Standard protocol applied.</div>
         </div>
       </div>
 
       <!-- Paired Mode Divergence (if comparing) -->
-      <div id="evModalPairedDiff" class="event-section-card event-paired-card" style="display:none">
+      <div id="evModalPairedDiff" class="event-section-card event-paired-card pixel-card" style="display:none">
         <div class="event-section-heading" style="color:var(--scenario-violet)">Paired Counterfactual Outcome (Control vs Treatment)</div>
         <div id="evModalPairedText" class="event-detail-content">Paired outcome...</div>
       </div>
@@ -418,5 +514,7 @@
 </div>
 
 <script src="player.js"></script>
+<script src="paper.js"></script>
+<script src="tour.js"></script>
 </body>
 </html>
