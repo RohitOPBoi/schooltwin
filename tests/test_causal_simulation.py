@@ -1,4 +1,4 @@
-"""Comprehensive Phase 3 Test Suite for SchoolTwin Causal Simulation Engine.
+"""Test Suite for SchoolTwin Causal Simulation Engine.
 
 Verifies:
 1. Serious student altercation handler (3 students, infirmary triage, audit trail)

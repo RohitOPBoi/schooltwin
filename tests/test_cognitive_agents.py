@@ -1,4 +1,4 @@
-"""Comprehensive Phase 4 Test Suite for Cognitive State, Lightweight Agents,
+"""Test Suite for Cognitive State, Lightweight Agents,
 Persistent Memory, Sparse Relationships, and Optional Local LLM Reasoning.
 """
 from __future__ import annotations
@@ -335,7 +335,7 @@ class TestPhase4CognitiveArchitecture(unittest.TestCase):
 
     def test_simulation_integration_with_cognitive_population(self):
         ov = {
-            "name": "test_phase4_sim",
+            "name": "test_cognitive_sim",
             "seed": 20261014,
             "end_day": 13,
             "mode": "generate",

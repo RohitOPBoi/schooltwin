@@ -77,7 +77,7 @@ python scripts/serve.py
 ```
 
 ### 3. Open in Browser
-Visit **[http://localhost:8765](http://localhost:8765)** for the live interactive simulator, or **[http://127.0.0.1:8765/docs/](http://127.0.0.1:8765/docs/)** for visual interactive documentation.
+Visit **[http://localhost:8765](http://localhost:8765)** for the live interactive simulator.
 
 The server opens the tour by default. [Go straight to the dashboard](http://127.0.0.1:8765/#dashboard) to use the saved baseline.
 
@@ -215,7 +215,7 @@ The AI Principal evaluates operational conditions, incidents, finances, and acad
 
 ---
 
-## ⚖️ Causal Simulation & Consequence Propagation (Phase 3)
+## ⚖️ Causal Simulation & Consequence Propagation
 
 SchoolTwin replaces static lookups with a deterministic, rule-based causal propagation network:
 
@@ -247,40 +247,6 @@ SchoolTwin features a rigorous comparison engine that highlights differences bet
 
 ---
 
-## ⚡ Performance Benchmark
-
-SchoolTwin executes long-horizon simulations in seconds, allowing interactive exploration during executive meetings and planning sessions.
-
-```bash
-python -m schooltwin.benchmark
-```
-
-### Verified Benchmark Output (90-Day Horizon with 1,309 Agents & Cognitive Simulation)
-```text
-============================================================
-  SCHOOLTWIN PERFORMANCE BENCHMARK (3-MONTH HORIZON)
-============================================================
-[1/3] Baseline loading time: 27.60 ms (1309 people, 151 days)
-[2/3] Engine initialization: 0.28 s
-      - Initialized 1,020 student cognitive states
-      - Initialized 122 staff/teacher cognitive states
-      - Built sparse relationship graph (O(K * N))
-[3/3] Scenario simulation (90 days): 16.14 s
-      - Vectorized daily state decay & recovery
-      - Event perception propagation & memory retention
-      - Pack & persist run artifacts
-------------------------------------------------------------
-TOTAL 3-MONTH SCENARIO RUNTIME: 16.47 seconds
-Target Window: 15–30 seconds | Status: TARGET ACHIEVED (16.47s)
-============================================================
-```
-
-- **Bit-for-Bit Determinism:** Identical seeds produce byte-for-byte matching timelines via keyed PRNG tuples `[seed, 1000 + day]`.
-- **Integrity Validation:** Every scenario configuration computes a canonical SHA-256 hash (`compute_config_hash`) guaranteeing branch reproducibility.
-- **Decision Trace Replay:** Accepted LLM decisions are hashed and stored for instant replay without non-deterministic drift.
-
----
-
 ## Privacy & Architectural Invariants
 
 1. **Aggregate-Only Sensing:** CCTV feeds consist exclusively of zone occupancy counters (`CAM-GATE-A`, `CAM-LIBRARY`, `CAM-GROUND`). Person-level tracking, re-identification, and facial recognition are strictly prohibited.
@@ -295,18 +261,18 @@ Target Window: 15–30 seconds | Status: TARGET ACHIEVED (16.47s)
 The automated test suites run entirely offline with deterministic verification:
 
 ```bash
-# Run complete test suite (69 Python tests across all subsystems)
+# Run complete test suite (112 Python tests passing, 1 skipped)
 python -m pytest
 
 # Test Suites:
-python -m pytest tests/test_foundation.py      # Baseline manifest, pack derivation, date alignment
-python -m pytest tests/test_branching.py       # Timeline branching, duration, control equivalence
-python -m pytest tests/test_spatial.py         # Spatial incident derivation, progression phases
-python -m pytest tests/test_report.py          # Grounded narrative validation, evidence traceability
-python -m pytest tests/test_phase1_phase2.py   # Baseline, checkpoints & scenario schema
-python -m pytest tests/test_phase3_causal.py   # Causal propagation, ledger, learning
-python -m pytest tests/test_phase4_cognitive.py# Cognitive agents, memories, AI principal
-python -m pytest tests/test_audit_repairs.py   # System audit verification
+python -m pytest tests/test_foundation.py          # Baseline manifest, pack derivation, date alignment
+python -m pytest tests/test_branching.py           # Timeline branching, duration, control equivalence
+python -m pytest tests/test_spatial.py             # Spatial incident derivation, progression phases
+python -m pytest tests/test_report.py              # Grounded narrative validation, evidence traceability
+python -m pytest tests/test_baseline_and_schema.py # Baseline, checkpoints & scenario schema
+python -m pytest tests/test_causal_simulation.py   # Causal propagation, ledger, learning
+python -m pytest tests/test_cognitive_agents.py    # Cognitive agents, memories, AI principal
+python -m pytest tests/test_audit_repairs.py       # System audit verification
 
 # Browser Player Engine Suite (jsdom + node-canvas, dependency-free):
 npm test
@@ -333,20 +299,24 @@ npm test
 
 ```text
 schooltwin/
+├── assets/                      # README tour GIFs and UI screenshots
 ├── pack/
-│   ├── story_baseline/          # Pre-computed 151-day synthetic term dataset
-│   └── whatif_fee_up_apr/       # Canonical what-if fee scenario branch
+│   ├── index.json               # Tracked run registry (baseline only)
+│   └── story_baseline/          # Pre-computed 151-day synthetic term dataset
 ├── player/
-│   ├── index.html               # Main interactive digital twin web dashboard
+│   ├── index.html               # Main interactive digital twin web dashboard & tour
 │   ├── player.js                # Canvas renderer, cognitive inspector & comparison UI
-│   └── player.css               # Dark-tech theme with accessibility compliance
-├── docs/
-│   ├── index.html               # Visual showcase landing page
-│   └── assets/                  # Tour GIFs and interface screenshots
+│   ├── player.css               # Dashboard theme tokens and workspace layouts
+│   ├── notebook.css             # School tour notebook typography & layout
+│   ├── campus.js                # 3D campus tour scene (Three.js)
+│   ├── paper.js                 # Paper illustration fallback when WebGL is unavailable
+│   ├── tour.js                  # Tour navigation, drag, scroll & keyboard controls
+│   ├── type/                    # Local fonts and font licenses
+│   └── vendor/                  # Local Three.js bundle and license
 ├── schooltwin/
 │   ├── engine.py                # Multi-agent simulation loop & daily dispatcher
 │   ├── scenario_store.py        # Checkpoint manager & branch persistence
-│   ├── compare.py            # Honest metric delta calculation & badging
+│   ├── compare.py               # Honest metric delta calculation & badging
 │   ├── cognitive.py             # Level 1-3 cognitive dataclasses (memory, goals, states)
 │   ├── cognitive_manager.py     # Population state vectorization & sparse graph
 │   ├── agent_decision.py        # Action catalog, validator & rule-based reasoner
@@ -357,14 +327,14 @@ schooltwin/
 │   ├── ledger.py                # Auditable double-entry school financial accounting
 │   ├── learning.py              # Subject mastery & academic progression model
 │   ├── transport_maintenance.py # Bus fleet tracking & preventative maintenance queues
-│   ├── benchmark.py             # 90-day execution performance benchmark
 │   └── schema.py                # Strict type contracts and validation
 ├── scripts/
+│   ├── run_story.py             # CLI simulation runner & pack generator
 │   └── serve.py                 # High-performance local HTTP server with gzip
 └── tests/                       # Complete automated verification suites
-    ├── test_phase4_cognitive.py # Cognitive state, memory, decisions & Ollama replay
-    ├── test_phase3_causal.py    # Causal handlers, ledger, and academic learning
-    ├── test_phase1_phase2.py    # Baseline, checkpoints & scenario builder
+    ├── test_cognitive_agents.py # Cognitive state, memory, decisions & Ollama replay
+    ├── test_causal_simulation.py# Causal handlers, ledger, and academic learning
+    ├── test_baseline_and_schema.py # Baseline, checkpoints & scenario builder
     └── test_player.js           # jsdom + node-canvas browser player & comparison verification
 ```
 

@@ -315,11 +315,7 @@ class H(BaseHTTPRequestHandler):
 
         # Static file delivery
         rel = u.path.lstrip("/") or "index.html"
-        if rel == "docs" or rel.startswith("docs/"):
-            base = ROOT / "docs"
-            sub = rel[5:] if rel.startswith("docs/") else ""
-            f = (base / (sub or "index.html")).resolve()
-        elif rel.startswith("assets/"):
+        if rel.startswith("assets/"):
             base = ROOT / "assets"
             f = (base / rel[7:]).resolve()
         elif rel.startswith("pack/"):

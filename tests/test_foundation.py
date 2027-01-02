@@ -1,4 +1,4 @@
-"""Tests for Work Package 0 (Foundation Repairs).
+"""Tests for baseline derivation, comparison integrity, and immutability.
 
 Verifies:
 1. Checkpoint numbers are derived directly from baseline pack meta.json (no fabrication).

@@ -1,4 +1,4 @@
-"""Core Cognitive State, Memory, Goals, and Relationship Models for SchoolTwin Phase 4.
+"""Core Cognitive State, Memory, Goals, and Relationship Models for SchoolTwin.
 
 Defines the Level 1 lightweight individual agent state, bounded epistemic memory,
 sparse relationship graphs, and structured decision action schemas.

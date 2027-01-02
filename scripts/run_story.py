@@ -1,7 +1,7 @@
 """Run the school and write a playback pack.
 
   python scripts/run_story.py                                  # the story as written (anchor mode)
-  python scripts/run_story.py --overview config/overview.generate.json --out pack/generated
+  python scripts/run_story.py --overview my_scenario.json --out pack/generated
   python scripts/run_story.py --mode generate --seed 7 --intensity 1.3 --random-events 2
 """
 import argparse
@@ -17,7 +17,7 @@ from schooltwin.overview import load
 from schooltwin.pack import Packer
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--overview", help="JSON overview file (see config/overview.example.json)")
+ap.add_argument("--overview", help="Path to a JSON scenario overview file")
 ap.add_argument("--out", default=None, help="pack folder (default pack/<name>)")
 ap.add_argument("--name", default=None)
 ap.add_argument("--mode", choices=["anchor", "generate"])

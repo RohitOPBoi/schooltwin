@@ -174,7 +174,7 @@ def compute_comparison_payload(
     s_open = [d for d in s_days if d.get("open") and d.get("attendance_rate") is not None]
     b_open = [d for d in b_days if d.get("open") and d.get("attendance_rate") is not None]
 
-    # Academic Summaries (Phase 3 & Phase 8)
+    # Academic Summaries
     # Canonical key is 'average_subject_mastery'
     s_acad = scen_meta.get("academic_summary", {})
     b_acad = base_meta.get("academic_summary", {}) if base_meta else {}

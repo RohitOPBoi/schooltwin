@@ -1696,7 +1696,7 @@
         const mems = cog.recent_memories || [];
         const rels = cog.relationships || [];
         return `
-          <h4>Cognitive State & Goals (Phase 4)</h4>
+          <h4>Cognitive State & Goals</h4>
           <div class="cards" style="grid-template-columns:1fr 1fr;margin-bottom:8px">
             <div class="card">
               <b>${Math.round((cs.engagement != null ? cs.engagement : 0.78) * 100)}%</b>
@@ -2633,10 +2633,10 @@
         </div>
 
         <div class="card" style="margin-bottom:8px">
-          <b>Academic Parameters</b> <span class="badge badge-unmodeled">Configured / Phase 3</span>
+          <b>Academic Parameters</b> <span class="badge badge-unmodeled">Configured</span>
           <div class="field"><label>Instructional Depth (0.5–1.5)</label><input type="number" step="0.1" min="0.5" max="1.5" data-f="instructEff" value="${F.instructEff || 1.0}"></div>
           <div class="field"><label>Assessment Difficulty (0.5–1.5)</label><input type="number" step="0.1" min="0.5" max="1.5" data-f="assessDiff" value="${F.assessDiff || 1.0}"></div>
-          <small class="mut">Saved as canonical scenario configuration; long-term grade shifts are bounded for Phase 3.</small>
+          <small class="mut">Saved as canonical scenario configuration; long-term grade shifts remain bounded.</small>
         </div>
       `;
     }

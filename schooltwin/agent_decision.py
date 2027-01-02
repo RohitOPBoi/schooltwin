@@ -1,4 +1,4 @@
-"""Supported Agent Actions, Validation, and Deterministic Decision Reasoning for SchoolTwin Phase 4.
+"""Supported Agent Actions, Validation, and Deterministic Decision Reasoning for SchoolTwin.
 
 Defines the action catalog, precondition validation, approval tier assignments,
 and the deterministic RuleBasedReasoner that powers routine agent choices without an LLM.

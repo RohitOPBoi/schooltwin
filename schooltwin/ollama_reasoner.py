@@ -1,4 +1,4 @@
-"""Optional Local Ollama Reasoning and Deterministic Replay Trace for SchoolTwin Phase 4.
+"""Optional Local Ollama Reasoning and Deterministic Replay Trace for SchoolTwin.
 
 Integrates with locally running Ollama (e.g. qwen3.5:4b) via HTTP. Enforces strict
 structured JSON schemas, bounded circuit breakers (3 failures -> trip), transparent

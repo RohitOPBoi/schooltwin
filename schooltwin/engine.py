@@ -95,7 +95,7 @@ class Engine:
         self.members = defaultdict(set)
         self.counts = defaultdict(lambda: [0, 0, 0, 0, 0])
 
-        # Phase 3: Causal Simulation, Ledger, Learning & Fleet subsystems
+        # Causal simulation, ledger, learning & fleet subsystems
         self.audit = CausalAuditTrail(run_id=self.ov.get("name", "run"), seed=self.ov["seed"])
         self.ledger = FinancialLedger(
             opening_cash_inr=float(self.story.ledger["opening_cash_balance_inr"]),
@@ -111,7 +111,7 @@ class Engine:
                 r_num = int(digits) if digits else 1
                 self.transport.register_student_route(a.sid, r_num)
 
-        # Phase 4: Cognitive State, Sparse Relationships, and Optional Ollama Reasoning
+        # Cognitive state, sparse relationships, and optional Ollama reasoning
         self.cognitive = CognitivePopulationManager(seed=self.ov["seed"])
         self.cognitive.initialize_population(self.agents, self.story)
         self.ollama = OllamaReasoner(
@@ -241,7 +241,7 @@ class Engine:
             a.home_zone = room_id(a.grade, a.section)
         roll = {a.id for a in self.students if st.on_roll(self.srec[a.sid], iso)}
         day["roll"] = roll
-        # Phase 3: Evaluate any effective-dated teacher resignations reaching departure today
+        # Evaluate any effective-dated teacher resignations reaching departure today
         for tname in list(self.causal_registry.active_resignations.keys()):
             self.causal_registry.evaluate_resignation_departure(tname, iso, [a for a in self.agents if a.role == "teacher"])
 
@@ -324,7 +324,7 @@ class Engine:
             elif etype == "collective_strike":
                 self.causal_registry.handle_collective_strike(ev_rec, iso)
 
-            # Phase 4: Propagate event perception to cognitive population
+            # Propagate event perception to cognitive population
             target_sids = list(ev.get("params", {}).get("student_ids") or ev.get("student_ids") or [])
             target_aids = [self.cognitive.agent_sid_to_id[s] for s in target_sids if s in self.cognitive.agent_sid_to_id]
             if etype in ("transport_lateness_spike", "bus_breakdown"):
@@ -1275,7 +1275,7 @@ class Engine:
             fee = ((self.active_fee_delta_pct or self.lever(i, "tuition_fee_delta_pct") or 0) / 100.0) if is_ok else 0.0
             tfee = ((self.active_transport_fee_delta_pct or self.lever(i, "transport_fee_delta_pct") or 0) / 100.0) if is_ok else 0.0
             fin = self.fin.model_day(iso, 0, extra, payroll_extra=48000.0 * self.extra_teachers, fee_delta=fee, transport_delta=tfee)
-        # Step Phase 3 Learning progression model
+        # Step learning progression model
         eff = self.lever(i, "instructional_effectiveness") or 1.0
         diff = self.lever(i, "assessment_difficulty") or 1.0
         assess_dates = {w["start"] for w in self.story.assessments} | {w["end"] for w in self.story.assessments}
@@ -1291,10 +1291,10 @@ class Engine:
             is_assessment_day=(iso in assess_dates),
         )
 
-        # Step Phase 3 Transport fleet maintenance
+        # Step transport fleet maintenance
         self.transport.step_day(iso)
 
-        # Record Phase 3 Financial ledger transactions
+        # Record financial ledger transactions
         mc = next((v for v in self.fin.mca.values() if v["month"] == iso[:7]), None)
         if mc and (iso.endswith("-01") or i == 0):
             lev_ok = self.lever(i, "fee_change_approved")
@@ -1307,7 +1307,7 @@ class Engine:
         if fin.get("outflow", 0) > 0:
             self.ledger.disburse_payroll(iso, float(fin["outflow"]))
 
-        # Step Phase 4 Cognitive Population Daily State
+        # Step cognitive population daily state
         pres_ids = {a.id for a in pres}
         uncovered_set = set(self.uncovered)
         cog_res = self.cognitive.step_daily_states(iso, opened, pres_ids, uncovered_set)

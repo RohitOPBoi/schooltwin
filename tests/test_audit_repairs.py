@@ -26,7 +26,7 @@ from schooltwin.transport_maintenance import TransportMaintenanceManager
 class TestAuditBugReproduction(unittest.TestCase):
 
     def test_reproduce_ollama_reasoner_none_state(self):
-        """Defect 1: reason_agent_decision should not crash when state is None or for Principal."""
+        """reason_agent_decision should not crash when state is None or for Principal."""
         reasoner = OllamaReasoner(enabled=True)
         # Previously crashed with AttributeError: 'NoneType' object has no attribute 'stress_proxy'
         dec = reasoner.reason_agent_decision(
@@ -42,7 +42,7 @@ class TestAuditBugReproduction(unittest.TestCase):
         self.assertEqual(dec.agent_role, "principal")
 
     def test_reproduce_route_number_robustness(self):
-        """Defect 2: String route numbers like '3' or 'BUS-R03' must not crash format strings or int conversion."""
+        """String route numbers like '3' or 'BUS-R03' must not crash format strings or int conversion."""
         audit = CausalAuditTrail()
         ledger = FinancialLedger()
         learning = LearningModel()
@@ -70,7 +70,7 @@ class TestAuditBugReproduction(unittest.TestCase):
         self.assertEqual(res2["route_number"], 5)
 
     def test_reproduce_teacher_resignation_notice_in_schema(self):
-        """Defect 4: validate_scenario must accept 'teacher_resignation_notice' as a valid event type."""
+        """validate_scenario must accept 'teacher_resignation_notice' as a valid event type."""
         self.assertIn("teacher_resignation_notice", EVENT_CATALOG)
         scen_data = {
             "name": "resignation_scenario",
@@ -87,7 +87,7 @@ class TestAuditBugReproduction(unittest.TestCase):
         self.assertTrue(is_valid, f"Validation failed with errors: {errors}")
 
     def test_teacher_resignation_name_resolution(self):
-        """Defect 3: Resignation handler and engine departure must resolve name when params={'name': '...'}."""
+        """Resignation handler and engine departure must resolve name when params={'name': '...'}."""
         audit = CausalAuditTrail()
         ledger = FinancialLedger()
         learning = LearningModel()
@@ -116,7 +116,7 @@ class TestAuditBugReproduction(unittest.TestCase):
         self.assertIsNone(teachers[1].exit_date)
 
     def test_cognitive_population_agent_class_o1_lookup(self):
-        """Defect 5: CognitivePopulationManager must provide O(1) agent_class lookup without iterating rosters."""
+        """CognitivePopulationManager must provide O(1) agent_class lookup without iterating rosters."""
         import numpy as np
         from schooltwin.agents import create_population
         from schooltwin.world import World
@@ -135,9 +135,10 @@ class TestAuditBugReproduction(unittest.TestCase):
         self.assertIsNotNone(cls)
         self.assertEqual(cls, (stu1.grade, stu1.section))
 
-    def test_serve_docs_routing(self):
-        """Defect 7: Local server must route /docs to docs/index.html without 404."""
+    def test_serve_index_and_missing_docs(self):
+        """Local server serves player/index.html at / and returns 404 for removed /docs."""
         import threading
+        import urllib.error
         import urllib.request
         from http.server import ThreadingHTTPServer
         from scripts.serve import H
@@ -147,10 +148,13 @@ class TestAuditBugReproduction(unittest.TestCase):
         th = threading.Thread(target=server.serve_forever, daemon=True)
         th.start()
         try:
-            resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/docs", timeout=3.0)
+            resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=3.0)
             self.assertEqual(resp.status, 200)
             body = resp.read()
             self.assertIn(b"SchoolTwin", body)
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/docs", timeout=3.0)
+            self.assertEqual(ctx.exception.code, 404)
         finally:
             server.shutdown()
             server.server_close()

@@ -185,6 +185,8 @@ const ok = m => console.log('  ok  ', m);
   ok('event modal: showEventModal populates title, narrative, and closes cleanly');
 
   // Scenario Comparison UI Overhaul (Cards View, Table Scroll Wrapper, Financial Spotlight)
+  const prevCmpRun = S.cmpRun;
+  S.cmpRun = 'story_baseline';
   T.setTab('compare'); await wait(200);
   const pCmp = doc.getElementById('p-compare');
   assert(pCmp.querySelector('.financial-spotlight-card') !== null, 'Comparison must render financial spotlight card');
@@ -202,6 +204,7 @@ const ok = m => console.log('  ok  ', m);
   // Restore cards view
   const btnCardView = pCmp.querySelector('.compare-view-btn[data-view="cards"]');
   if (btnCardView) btnCardView.click();
+  S.cmpRun = prevCmpRun;
   ok('scenario comparison: responsive cards view, horizontal table wrapper, and financial spotlight verified');
 
   // Direct Financial Comparison in Money Tab

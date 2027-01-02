@@ -1,4 +1,4 @@
-"""The AI Principal decision agent for SchoolTwin Phase 4.
+"""The AI Principal decision agent for SchoolTwin.
 
 Provides 4-tier authorization (informational, low-impact auto, high-impact human approval,
 and prohibited), evidence-based structured proposals, and optional local Ollama reasoning.
@@ -59,7 +59,7 @@ class Principal:
         rule_code = alert.get("rule_code", "")
         tpl = self.lib.get(rule_code)
 
-        # Fallback template if rule_code was added in Phase 3/4
+        # Fallback template for causal/incident rule codes not in the historical library
         if not tpl:
             if rule_code in ("serious_student_fight", "campus_safety_incident"):
                 tpl = {

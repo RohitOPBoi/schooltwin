@@ -1,4 +1,4 @@
-"""Cognitive Population Manager for SchoolTwin Phase 4.
+"""Cognitive Population Manager for SchoolTwin.
 
 Maintains Level 1 lightweight cognitive state for all 1,309 agents, manages
 sparse relationship graphs, bounded epistemic memory storage with eviction,

@@ -1,11 +1,11 @@
-"""Phase 1 and Phase 2 Automated Test Suite for SchoolTwin.
+"""Baseline, Branching, Schema, and Scenario Store Test Suite for SchoolTwin.
 
 Covers:
 1. Baseline dataset integrity (population, roles, days, referential consistency).
 2. Deterministic execution and seed reproducibility.
 3. Checkpoint catalog, branching, and baseline immutability.
 4. Canonical Scenario Schema validation, policy boundaries, and error detection.
-5. Supported Phase 2 event types (fight, prohibited business, fee increase, hiring, resignation, bus breakdown).
+5. Supported core event types (fight, prohibited business, fee increase, hiring, resignation, bus breakdown).
 6. Scenario Store persistence, duplication, import/export, and baseline protection.
 7. Baseline vs. Scenario comparison metrics and honest status badges.
 8. Natural language scenario parsing with rule-based fallback and user preview confirmation.
@@ -54,7 +54,7 @@ from schooltwin.events import effects_for, make_event
 
 
 class TestBaselineIntegrity(unittest.TestCase):
-    """Phase 1: Validate synthetic school population and saved baseline."""
+    """Validate synthetic school population and saved baseline."""
 
     def test_baseline_pack_exists_and_unmodified(self):
         self.assertTrue(assert_baseline_unmodified())
@@ -81,7 +81,7 @@ class TestBaselineIntegrity(unittest.TestCase):
 
 
 class TestReproducibilityAndDeterminism(unittest.TestCase):
-    """Phase 1: Deterministic execution with seeds and configuration hashing."""
+    """Deterministic execution with seeds and configuration hashing."""
 
     def test_identical_seed_produces_identical_run(self):
         cfg = {"mode": "generate", "seed": 42, "start_day": 10, "end_day": 20}
@@ -125,7 +125,7 @@ class TestReproducibilityAndDeterminism(unittest.TestCase):
 
 
 class TestCheckpointsAndBranching(unittest.TestCase):
-    """Phase 1: Checkpoints and immutable branching."""
+    """Checkpoints and immutable branching."""
 
     def test_list_checkpoints(self):
         ckpts = list_checkpoints()
@@ -149,7 +149,7 @@ class TestCheckpointsAndBranching(unittest.TestCase):
 
 
 class TestScenarioSchemaValidation(unittest.TestCase):
-    """Phase 2: Canonical schema validation, boundaries, and errors."""
+    """Canonical schema validation, boundaries, and errors."""
 
     def test_valid_scenario(self):
         sc_data = {
@@ -217,8 +217,8 @@ class TestScenarioSchemaValidation(unittest.TestCase):
         self.assertTrue(any("requires exactly 3 student IDs" in e for e in errors))
 
 
-class TestPhase2EventHandlers(unittest.TestCase):
-    """Phase 2: Six key event types support and catalog verification."""
+class TestScenarioEventHandlers(unittest.TestCase):
+    """Six key event types support and catalog verification."""
 
     def test_six_event_types_in_catalog(self):
         required_types = [
@@ -268,7 +268,7 @@ class TestPhase2EventHandlers(unittest.TestCase):
 
 
 class TestScenarioPersistenceAndProtection(unittest.TestCase):
-    """Phase 2: Save, duplicate, import/export, and baseline protection."""
+    """Save, duplicate, import/export, and baseline protection."""
 
     def test_save_and_retrieve_scenario(self):
         data = {
@@ -320,7 +320,7 @@ class TestScenarioPersistenceAndProtection(unittest.TestCase):
 
 
 class TestComparisonAndHonestBadging(unittest.TestCase):
-    """Phase 2: Baseline vs Scenario metric comparison with honest labeling."""
+    """Baseline vs Scenario metric comparison with honest labeling."""
 
     def test_comparison_handles_baseline_vs_scenario(self):
         # Compare baseline against itself (0 diffs, valid metrics, honest labels)
@@ -347,7 +347,7 @@ class TestComparisonAndHonestBadging(unittest.TestCase):
 
 
 class TestNaturalLanguageScenarioCreation(unittest.TestCase):
-    """Phase 2: Natural language input parsing and rule-based fallback."""
+    """Natural language input parsing and rule-based fallback."""
 
     def test_rule_based_fallback_parsing(self):
         prompt = (

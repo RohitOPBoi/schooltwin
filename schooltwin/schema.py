@@ -145,7 +145,7 @@ POLICY_DEFINITIONS: Dict[str, Dict[str, Any]] = {
 
 
 EVENT_CATALOG: Dict[str, Dict[str, Any]] = {
-    # Phase 2 required events:
+    # Core scenario event injectors:
     "serious_student_fight": {
         "title": "Serious Student Altercation",
         "description": "A physical confrontation involving three students requiring immediate staff intervention and disciplinary inquiry.",
@@ -923,7 +923,7 @@ def validate_scenario(data: Dict[str, Any]) -> Tuple[bool, List[str]]:
             if not is_loc_valid and loc_status != "not_configured":
                 errors.append(f"Event #{idx + 1} ({etype}): {loc_err}")
 
-            # Specific validations for the 6 Phase 2 event types
+            # Specific validations for the 6 core scenario event types
             if etype == "serious_student_fight":
                 # Check three students involved
                 sids = ev.get("student_ids") or params.get("student_ids") or []

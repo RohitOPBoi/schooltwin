@@ -1,4 +1,4 @@
-"""Domain Event Handlers and Causal Consequence Rules for SchoolTwin Phase 3.
+"""Domain Event Handlers and Causal Consequence Rules for SchoolTwin.
 
 Implements the six required event categories:
 1. Serious Student Altercation (3 students)
